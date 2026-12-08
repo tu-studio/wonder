@@ -58,6 +58,7 @@ class TwonderConfig
 
     std::string twonderConfigfile;
     std::string speakersConfigfile;
+    std::string dtdDir;  // directory containing the .dtd files
 
     const char* jackName;
     std::string name;

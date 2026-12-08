@@ -51,6 +51,7 @@ TwonderConfig::TwonderConfig(int argc, char* argv[]) {
 
     twonderConfigfile  = join(CONFIG_DIR, "twonder_config.xml");
     speakersConfigfile = join(CONFIG_DIR, "twonder_speakerarray.xml");
+    dtdDir             = join(DATA_DIR, "dtd");
 
     jackName  = "twonder";  // JACK client name
     name      = "twonder";  // Client name for cwonder registration
@@ -104,6 +105,7 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
         static struct option long_options[] = {
             {"configfile", required_argument, nullptr, 'c'},
             {"speakerfile", required_argument, nullptr, 's'},
+            {"dtddir", required_argument, nullptr, 'd'},
             {"jackname", required_argument, nullptr, 'j'},
             {"name", required_argument, nullptr, 'n'},
             {"listeningport", required_argument, nullptr, 'o'},
@@ -120,7 +122,7 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
             {"help", no_argument, nullptr, 'h'},
             {nullptr, 0, nullptr, 0}};
 
-        c = getopt_long(argc, argv, "c:s:j:n:o:g:t:i:p:m:vh", long_options,
+        c = getopt_long(argc, argv, "c:s:d:j:n:o:g:t:i:p:m:vh", long_options,
                         &option_index);
 
         if (c == -1) {
@@ -134,6 +136,10 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
 
         case 's':
             speakersConfigfile = optarg;
+            break;
+
+        case 'd':
+            dtdDir = optarg;
             break;
 
         case 'j':
@@ -201,6 +207,8 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
                 "\ntwonder's commandline arguments:\n"
                 "--configfile,    -c (path to twonder's config file)\n"
                 "--speakerfile,   -s (path to twonder's speaker file)\n"
+                "--dtddir,        -d (directory containing the .dtd files, default "
+                DATA_DIR "/dtd)\n"
                 "--jackname,      -j (name with which twonder registers with jack)\n"
                 "--name,          -n (name with which twonder registers with cwonder)\n"
                 "--listeningport, -o (port where twonder listens, default is 58200)\n"
@@ -261,7 +269,7 @@ int TwonderConfig::readConfig() {
 
             if (root) {
                 // validate the current dom representation but first find the dtd
-                const std::string dtdPath = join(DATA_DIR, "dtd/twonder_config.dtd");
+                const std::string dtdPath = join(dtdDir, "twonder_config.dtd");
                 fin.open(dtdPath, std::ios_base::in);
 
                 if (!fin.is_open()) {

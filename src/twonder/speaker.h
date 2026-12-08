@@ -55,7 +55,7 @@ class Speaker
 class SpkArray : public std::vector<Speaker*>
 {
   public:
-    SpkArray(std::string filename);
+    SpkArray(std::string filename, std::string dtdDir);
 
     ~SpkArray();
 

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+
+<!-- Local macOS test setup, see run_test.sh in this folder. -->
+
+<!DOCTYPE twonder_config SYSTEM "twonder_config.dtd">
+
+<twonder_config>
+    <!-- limit: max distance focused source <-> speaker (centre to farthest speaker is 2.5 m) -->
+    <focus limit="3.0" margin="0.5" />
+    <!-- distance: speaker spacing within a row; reference: amplitude reference distance.
+         reference MUST be > focus limit, else focused sources get NaN gains
+         (sqrt(reference / (reference - d)) in source.cpp) -->
+    <speakers distance="0.2" reference="4.0" />
+</twonder_config>

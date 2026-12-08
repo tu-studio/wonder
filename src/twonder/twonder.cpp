@@ -47,6 +47,7 @@
 #include "speaker.h"
 #include "timestamp.h"
 #include "twonder_config.h"
+#include "wonder_path.h"
 
 // global variables
 jack_client_t* jackClient;
@@ -755,7 +756,7 @@ int main(int argc, char* argv[]) {
             break;
 
         case 2:
-            std::cerr << "dtd file"
+            std::cerr << "dtd file " << join(twonderConf->dtdDir, "twonder_config.dtd")
                       << " could not be found. " << std::endl;
             break;
 
@@ -790,7 +791,7 @@ int main(int argc, char* argv[]) {
                       << std::endl;
         }
 
-        speakers = new SpkArray(twonderConf->speakersConfigfile);
+        speakers = new SpkArray(twonderConf->speakersConfigfile, twonderConf->dtdDir);
     }
     catch (std::exception& e) {
         std::cerr << "could not read speaker configuration file "

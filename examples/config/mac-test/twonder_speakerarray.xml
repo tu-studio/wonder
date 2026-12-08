@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+
+<!--
+  Two parallel rows of 16 speakers, 4 m apart, facing each other.
+  Listener at the origin, +y is front. No speakers left/right.
+  z = 2.0 because 2D /WONDER/source/position messages put sources at z = 2.0.
+
+        front row (speaker1..16), y = +2.0, facing -y
+    x: -1.5  . . . . . . . . . . . . . .  +1.5
+                        (listener at 0,0)
+    x: -1.5  . . . . . . . . . . . . . .  +1.5
+        back row (speaker17..32), y = -2.0, facing +y
+
+  16 speakers from -1.5 to +1.5 (inclusive) -> 0.2 m spacing.
+  JACK output ports: twonder:speaker1..16 = front (left -> right),
+                     twonder:speaker17..32 = back  (left -> right).
+-->
+
+<!DOCTYPE speakerarray SYSTEM "twonder_speakerarray.dtd">
+
+<speakerarray>
+    <segment id="1" numspeak="16" winwidth="0" startx="-1.5" starty="2.0" startz="2.0" endx="1.5" endy="2.0" endz="2.0" normalx="0.0" normaly="-1.0" normalz="0.0" />
+    <segment id="2" numspeak="16" winwidth="0" startx="-1.5" starty="-2.0" startz="2.0" endx="1.5" endy="-2.0" endz="2.0" normalx="0.0" normaly="1.0" normalz="0.0" />
+</speakerarray>

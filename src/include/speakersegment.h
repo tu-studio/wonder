@@ -51,11 +51,12 @@ class Segment
 class SegmentArray
 {
   public:
-    SegmentArray(std::string fileName);
+    // dtdDir: directory containing twonder_speakerarray.dtd
+    SegmentArray(std::string fileName, std::string dtdDir);
     ~SegmentArray();
 
     std::vector<Segment*> segments;
 
   private:
-    int readFromFile(std::string fileName);
+    int readFromFile(std::string fileName, std::string dtdDir);
 };

@@ -43,8 +43,8 @@ Speaker::Speaker(float x, float y, float z, float normalx, float normaly, float 
     this->cosAlpha = cosAlpha;
 }
 
-SpkArray::SpkArray(std::string filename) {
-    SegmentArray segarr(filename);
+SpkArray::SpkArray(std::string filename, std::string dtdDir) {
+    SegmentArray segarr(filename, dtdDir);
 
     std::vector<Segment*>::iterator segiter;
 

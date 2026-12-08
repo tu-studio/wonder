@@ -32,7 +32,6 @@
 #include <fstream>
 #include <sstream>
 
-#include "config.h"
 #include "wonder_path.h"
 
 Segment::Segment(xmlpp::Node* node) : noSpeakers(0) {
@@ -66,15 +65,15 @@ Segment::Segment(xmlpp::Node* node) : noSpeakers(0) {
     }
 }
 
-SegmentArray::SegmentArray(std::string fileName) {
-    if (readFromFile(fileName) != 0) { throw std::exception(); }
+SegmentArray::SegmentArray(std::string fileName, std::string dtdDir) {
+    if (readFromFile(fileName, dtdDir) != 0) { throw std::exception(); }
 }
 
 SegmentArray::~SegmentArray() {
     for (Segment* segment : segments) { delete segment; }
 }
 
-int SegmentArray::readFromFile(std::string fileName) {
+int SegmentArray::readFromFile(std::string fileName, std::string dtdDir) {
     // check if the file exist
     std::ifstream fin(fileName.c_str(), std::ios_base::in);
 
@@ -94,7 +93,7 @@ int SegmentArray::readFromFile(std::string fileName) {
 
             if (root) {
                 // validate the current dom representation, but first find the dtd
-                std::string dtdPath = join(DATA_DIR, "dtd/twonder_speakerarray.dtd");
+                std::string dtdPath = join(dtdDir, "twonder_speakerarray.dtd");
                 fin.open(dtdPath.c_str(), std::ios_base::in);
 
                 if (!fin.is_open()) {
