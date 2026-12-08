@@ -2,18 +2,20 @@ site_name: TWONDER
 repo_url: https://github.com/tu-studio/wonder/
 nav:
   - Home: index.md
-  - TWonder: Components/TWonder.md
-  - OSC Commands:
-    - Generic: OSC/OSC.md
-    - TWonder: OSC/TWonder.md
-  - Installation:
-    - Build: Installation/Build.md
-    - Configuration: Installation/Config.md
-  - Services: Services.md
+  - Getting started:
+    - Installation: installation.md
+    - Local test setup: testing.md
+  - Configuration:
+    - Writing a configuration: configuration.md
+    - Command line: command-line.md
+    - Deployment: deployment.md
+  - Reference:
+    - OSC reference: osc.md
+    - Rendering behaviour: rendering.md
   - About:
-    - Wave Field Synthesis: About/WFS.md
-    - Authors: About/Authors.md
-    - License: About/License.md
+    - Wave Field Synthesis: about/wfs.md
+    - Authors: about/authors.md
+    - License: about/license.md
 theme:
   name: material
   features:
@@ -26,3 +28,6 @@ markdown_extensions:
       alternate_style: true
   - pymdownx.details
   - admonition
+  - attr_list
+  - pymdownx.tasklist:
+      custom_checkbox: true

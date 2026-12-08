@@ -6,3 +6,6 @@ site/
 .cache/
 .idea/
 .vscode/
+
+# docs virtual environment
+docs/.venv/

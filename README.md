@@ -14,3 +14,24 @@ such as the [OSC-Kreuz](https://tu-studio.github.io/osc-kreuz).
 
 Instructions for building, installing and configuring twonder can be found in
 the [project documentation](https://tu-studio.github.io/wonder/).
+
+## Documentation
+
+The documentation in `docs/` is built with [MkDocs](https://www.mkdocs.org) and
+the [Material theme](https://squidfunk.github.io/mkdocs-material/).
+
+```bash
+# set up environment
+uv venv docs/.venv --prompt twonder-docs
+source docs/.venv/bin/activate
+uv pip install -r docs/requirements.txt
+
+# live-preview
+uv run mkdocs serve
+
+# build static site
+uv run mkdocs build --strict
+
+# deploy
+uv run mkdocs gh-deploy
+```
