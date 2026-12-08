@@ -286,8 +286,7 @@ int TwonderConfig::readConfig() {
                     validator.validate(parser.get_document());
                     //// std::cout << "[V-wonderconfig] Validation successfull" <<
                     /// std::endl << std::endl;
-                }
-                catch (const xmlpp::validity_error& ex) {
+                } catch (const xmlpp::validity_error& ex) {
                     //// std::cout << "[V-wonderconfig] Error validating the document"<<
                     /// std::endl / << ex.what() << std::endl << std::endl;
                     return 3;  /// dtd error
@@ -297,8 +296,7 @@ int TwonderConfig::readConfig() {
                 getSpeakers(root);
             }
         }
-    }
-    catch (const std::exception& ex) {
+    } catch (const std::exception& ex) {
         //// cout << "Exception caught: " << ex.what() << endl;
         return 4;  // xml error
     }

@@ -30,9 +30,8 @@
 
 class Vector3D;
 
-class Angle
-{
-  public:
+class Angle {
+public:
     Angle(float angle);
     Angle(const Angle& other);
 
@@ -42,6 +41,6 @@ class Angle
 
     Vector3D getNormal() const;
 
-  private:
+private:
     float angle;  // value of the angle in radians (!)
 };

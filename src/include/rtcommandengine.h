@@ -31,9 +31,8 @@
 #include "commandqueue.h"
 #include "timestamp.h"
 
-class RTCommandEngine
-{
-  public:
+class RTCommandEngine {
+public:
     RTCommandEngine();
     ~RTCommandEngine();
 
@@ -44,7 +43,7 @@ class RTCommandEngine
 
     void evaluateCommands(TimeStamp timeStamp);
 
-  private:
+private:
     CommandQueue commandQueue;
     FreeQueue freeQueue;
 

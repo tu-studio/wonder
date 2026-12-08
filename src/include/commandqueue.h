@@ -37,9 +37,8 @@
 #include "jackringbuffer.h"
 #include "timestamp.h"
 
-class Command
-{
-  public:
+class Command {
+public:
     Command(TimeStamp timeStamp);
 
     virtual ~Command();
@@ -48,22 +47,20 @@ class Command
 
     TimeStamp getTimeStamp() const;
 
-  private:
+private:
     TimeStamp timeStamp;
 };
 
-class CommandList : public std::list<Command*>
-{
-  public:
+class CommandList : public std::list<Command*> {
+public:
     CommandList();
     CommandList(Command* commandd);
 
     ~CommandList();
 };
 
-class CommandQueue : private JackRingbuffer
-{
-  public:
+class CommandQueue : private JackRingbuffer {
+public:
     CommandQueue();
 
     ~CommandQueue();
@@ -72,13 +69,12 @@ class CommandQueue : private JackRingbuffer
 
     CommandList* get();
 
-  private:
+private:
     pthread_mutex_t mutex;
 };
 
-class FreeQueue : private JackRingbuffer
-{
-  public:
+class FreeQueue : private JackRingbuffer {
+public:
     FreeQueue();
 
     ~FreeQueue();
@@ -87,6 +83,6 @@ class FreeQueue : private JackRingbuffer
 
     void flush();
 
-  private:
+private:
     pthread_mutex_t mutex;
 };

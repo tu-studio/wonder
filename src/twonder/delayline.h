@@ -30,9 +30,8 @@
 
 class DelayCoeff;
 
-class DelayLine
-{
-  public:
+class DelayLine {
+public:
     // This function must be called before instantiating any DelayLine objects in order
     // to setup the crossfade factors according to the runtime audio blocksize !
     static void initFadeBuffers(const unsigned int blockSize);
@@ -55,7 +54,7 @@ class DelayLine
     void getFadej(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
                   unsigned int nsamples);
 
-  private:
+private:
     // The length of this buffer in samples.
     // XXX WARNING: must be power of two.
     int lineLength;

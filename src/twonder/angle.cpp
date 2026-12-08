@@ -46,10 +46,18 @@ Angle::Angle(const Angle& other) {
                               : (fmodf(other.angle, 2 * M_PI));
 }
 
-Angle Angle::operator-(const Angle& other) const { return Angle(angle - other.angle); }
+Angle Angle::operator-(const Angle& other) const {
+    return Angle(angle - other.angle);
+}
 
-Angle Angle::operator+(const Angle& other) const { return Angle(angle + other.angle); }
+Angle Angle::operator+(const Angle& other) const {
+    return Angle(angle + other.angle);
+}
 
-Angle Angle::operator*(float factor) const { return Angle(angle * factor); }
+Angle Angle::operator*(float factor) const {
+    return Angle(angle * factor);
+}
 
-Vector3D Angle::getNormal() const { return Vector3D(cosf(angle), sinf(angle), 0); }
+Vector3D Angle::getNormal() const {
+    return Vector3D(cosf(angle), sinf(angle), 0);
+}

@@ -113,8 +113,7 @@ int SegmentArray::readFromFile(std::string fileName, std::string dtdDir) {
                 try {
                     xmlpp::DtdValidator validator(dtdPath.c_str());
                     validator.validate(parser.get_document());
-                }
-                catch (const xmlpp::validity_error& ex) {
+                } catch (const xmlpp::validity_error& ex) {
                     return 3;  // dtd error
                 }
 
@@ -123,8 +122,7 @@ int SegmentArray::readFromFile(std::string fileName, std::string dtdDir) {
                 }
             }
         }
-    }
-    catch (const std::exception& ex) {
+    } catch (const std::exception& ex) {
         return 4;  // xml error
     }
 

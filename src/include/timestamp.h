@@ -30,9 +30,8 @@
 
 #include "types.h"
 
-class TimeStamp
-{
-  public:
+class TimeStamp {
+public:
     static void initSampleRate(int newSampleRate);
 
     TimeStamp(wonder_frames_t time);
@@ -45,7 +44,7 @@ class TimeStamp
     bool operator<(TimeStamp const& other) const;
     bool operator==(TimeStamp const& other) const;
 
-  private:
+private:
     // the value of the timestamp in samples
     wonder_frames_t time;
 

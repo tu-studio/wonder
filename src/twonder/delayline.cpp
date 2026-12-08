@@ -44,7 +44,9 @@ DelayLine::DelayLine(float maxDelay) : maxDelay(maxDelay), writePos(0), readPosF
     }
 }
 
-DelayLine::~DelayLine() { delete[] line; }
+DelayLine::~DelayLine() {
+    delete[] line;
+}
 
 void DelayLine::put(float* samples, unsigned int nsamples) {
     // XXX: maybe use memcpy... or std::copy

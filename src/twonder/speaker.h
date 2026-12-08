@@ -34,31 +34,35 @@
 #include "speakersegment.h"
 #include "vector3d.h"
 
-class Speaker
-{
-  public:
+class Speaker {
+public:
     Speaker(float x, float y, float z, float normalx, float normaly, float normalz,
             float cosAlpha);
 
-    const Vector3D& get3DPos() const { return pos3D; }
+    const Vector3D& get3DPos() const {
+        return pos3D;
+    }
 
-    const Vector3D& get3DNormal() const { return normal3D; }
+    const Vector3D& get3DNormal() const {
+        return normal3D;
+    }
 
-    float getCosAlpha() const { return cosAlpha; }
+    float getCosAlpha() const {
+        return cosAlpha;
+    }
 
-  private:
+private:
     Vector3D pos3D;
     Vector3D normal3D;
     float cosAlpha;
 };
 
-class SpkArray : public std::vector<Speaker*>
-{
-  public:
+class SpkArray : public std::vector<Speaker*> {
+public:
     SpkArray(std::string filename, std::string dtdDir);
 
     ~SpkArray();
 
-  private:
+private:
     void addSpeakers(Segment* segment);
 };

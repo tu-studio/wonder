@@ -32,9 +32,8 @@
 #include <lo/lo_cpp.h>
 
 /// A wrapper class for the liblo osc server
-class OSCServer
-{
-  public:
+class OSCServer {
+public:
     OSCServer(const char* port);
     OSCServer(const char* port, const char* multicast_group, const char* multicast_port);
 
@@ -49,10 +48,9 @@ class OSCServer
     // currently only one value as content is allowed
     void send(lo_address addr, const char* path, const char* types, const char* value);
     // internal exception class
-    class EServ
-    {};
+    class EServ {};
 
-  private:
+private:
     lo::ServerThread serverThread;
     lo::ServerThread multicastServerThread;
 };

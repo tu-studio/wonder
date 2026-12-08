@@ -28,9 +28,13 @@
 
 #include "jackringbuffer.h"
 
-JackRingbuffer::JackRingbuffer(int size) { ringBuffer = jack_ringbuffer_create(size); }
+JackRingbuffer::JackRingbuffer(int size) {
+    ringBuffer = jack_ringbuffer_create(size);
+}
 
-JackRingbuffer::~JackRingbuffer() { jack_ringbuffer_free(ringBuffer); }
+JackRingbuffer::~JackRingbuffer() {
+    jack_ringbuffer_free(ringBuffer);
+}
 
 // write a void pointer. dont write NULL;
 bool JackRingbuffer::write(void* ptr) {

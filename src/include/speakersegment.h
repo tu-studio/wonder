@@ -33,15 +33,13 @@
 
 #include "vector3d.h"
 
-namespace xmlpp
-{
+namespace xmlpp {
 class Node;
 }
 
 // A segment of speakers
-class Segment
-{
-  public:
+class Segment {
+public:
     Segment(xmlpp::Node* node);
 
     int noSpeakers;
@@ -51,15 +49,14 @@ class Segment
 };
 
 // Array of speaker segments
-class SegmentArray
-{
-  public:
+class SegmentArray {
+public:
     // dtdDir: directory containing twonder_speakerarray.dtd
     SegmentArray(std::string fileName, std::string dtdDir);
     ~SegmentArray();
 
     std::vector<Segment*> segments;
 
-  private:
+private:
     int readFromFile(std::string fileName, std::string dtdDir);
 };

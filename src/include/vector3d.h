@@ -30,19 +30,24 @@
 
 #include <cmath>
 
-class Vector3D
-{
-  public:
+class Vector3D {
+public:
     Vector3D();
     Vector3D(const Vector3D& initValues);
     Vector3D(float x, float y, float z);
-    float& operator[](int i) { return (i == 0) ? v0 : ((i == 1) ? v1 : v2); }
+    float& operator[](int i) {
+        return (i == 0) ? v0 : ((i == 1) ? v1 : v2);
+    }
 
-    float operator[](int i) const { return (i == 0) ? v0 : ((i == 1) ? v1 : v2); }
+    float operator[](int i) const {
+        return (i == 0) ? v0 : ((i == 1) ? v1 : v2);
+    }
 
-    float length() const { return std::sqrt(v0 * v0 + v1 * v1 + v2 * v2); }
+    float length() const {
+        return std::sqrt(v0 * v0 + v1 * v1 + v2 * v2);
+    }
 
-  private:
+private:
     float v0, v1, v2;
 };
 

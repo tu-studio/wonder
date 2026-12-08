@@ -35,21 +35,14 @@
 
 #include "vector3d.h"
 
-namespace xmlpp
-{
+namespace xmlpp {
 class Node;
 }
 
-enum InOutMode
-{
-    IOM_NORMAL,
-    IOM_ALWAYSOUT,
-    IOM_ALWAYSIN
-};
+enum InOutMode { IOM_NORMAL, IOM_ALWAYSOUT, IOM_ALWAYSIN };
 
-class TwonderConfig
-{
-  public:
+class TwonderConfig {
+public:
     TwonderConfig(int argc, char** argv);
 
     ~TwonderConfig();
@@ -91,7 +84,7 @@ class TwonderConfig
     float reference;
     float speakerDistance;
 
-  private:
+private:
     void parseArgs(int argc, char* argv[]);
 
     void getFocus(xmlpp::Node* node);

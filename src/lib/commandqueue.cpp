@@ -32,19 +32,26 @@
 
 Command::~Command() = default;
 
-void Command::execute() {}
+void Command::execute() {
+}
 
-Command::Command(TimeStamp timeStamp) : timeStamp(timeStamp) {}
+Command::Command(TimeStamp timeStamp) : timeStamp(timeStamp) {
+}
 
-TimeStamp Command::getTimeStamp() const { return timeStamp; }
+TimeStamp Command::getTimeStamp() const {
+    return timeStamp;
+}
 
 //-----------------------------end of Command---------------------------------//
 
 //-------------------------------CommandList----------------------------------//
 
-CommandList::CommandList() : std::list<Command*>() {}
+CommandList::CommandList() : std::list<Command*>() {
+}
 
-CommandList::CommandList(Command* cmd) : std::list<Command*>() { push_back(cmd); }
+CommandList::CommandList(Command* cmd) : std::list<Command*>() {
+    push_back(cmd);
+}
 
 CommandList::~CommandList() {
     while (!empty()) {
@@ -57,9 +64,13 @@ CommandList::~CommandList() {
 
 //------------------------------CommandQueue----------------------------------//
 
-CommandQueue::CommandQueue() { pthread_mutex_init(&mutex, nullptr); }
+CommandQueue::CommandQueue() {
+    pthread_mutex_init(&mutex, nullptr);
+}
 
-CommandQueue::~CommandQueue() { pthread_mutex_destroy(&mutex); }
+CommandQueue::~CommandQueue() {
+    pthread_mutex_destroy(&mutex);
+}
 
 void CommandQueue::put(Command* command) {
     CommandList* commandList = new CommandList(command);
@@ -73,15 +84,21 @@ void CommandQueue::put(Command* command) {
     pthread_mutex_unlock(&mutex);
 }
 
-CommandList* CommandQueue::get() { return reinterpret_cast<CommandList*>(read()); }
+CommandList* CommandQueue::get() {
+    return reinterpret_cast<CommandList*>(read());
+}
 
 //---------------------------end of CommandQueue------------------------------//
 
 //--------------------------------FreeQueue-----------------------------------//
 
-FreeQueue::FreeQueue() { pthread_mutex_init(&mutex, nullptr); }
+FreeQueue::FreeQueue() {
+    pthread_mutex_init(&mutex, nullptr);
+}
 
-FreeQueue::~FreeQueue() { pthread_mutex_destroy(&mutex); }
+FreeQueue::~FreeQueue() {
+    pthread_mutex_destroy(&mutex);
+}
 
 void FreeQueue::put(CommandList* commandList) {
     // This tries to put the list of commands onto the free Queue.

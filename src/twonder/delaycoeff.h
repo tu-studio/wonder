@@ -28,20 +28,24 @@
 
 #pragma once
 
-class DelayCoeff
-{
-  public:
-    DelayCoeff(float delay = 0.0, float factor = 0.0) : delay(delay), factor(factor) {}
+class DelayCoeff {
+public:
+    DelayCoeff(float delay = 0.0, float factor = 0.0) : delay(delay), factor(factor) {
+    }
 
     unsigned int getSampleDelayRounded(float preDelay);
 
     float getSampleDelay(float preDelay);
 
-    float getFactor() { return factor; }
+    float getFactor() {
+        return factor;
+    }
 
-    void setFactor(float c) { factor = c; }
+    void setFactor(float c) {
+        factor = c;
+    }
 
-  private:
+private:
     float delay;  // in meters
     float factor;
 };

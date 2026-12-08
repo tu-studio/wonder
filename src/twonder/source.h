@@ -39,9 +39,8 @@
 class Speaker;
 class DelayCoeff;
 
-class Source
-{
-  public:
+class Source {
+public:
     virtual ~Source();
 
     virtual DelayCoeff getDelayCoeff(const Speaker& spk) = 0;
@@ -51,25 +50,30 @@ class Source
 
     virtual void doInterpolationStep(wonder_frames_t blocksize) = 0;
 
-    int getType() { return type; }
+    int getType() {
+        return type;
+    }
 
-    bool hasDopplerEffect() { return dopplerEffect; }
+    bool hasDopplerEffect() {
+        return dopplerEffect;
+    }
 
-    void setDopplerEffect(bool useDoppler) { dopplerEffect = useDoppler; }
+    void setDopplerEffect(bool useDoppler) {
+        dopplerEffect = useDoppler;
+    }
 
     virtual void reset() {
         type          = 1;
         dopplerEffect = true;
     }
 
-  protected:
+protected:
     int type;  // 0 = planewave, 1 = point source
     bool dopplerEffect;
 };
 
-class PositionSource : public Source
-{
-  public:
+class PositionSource : public Source {
+public:
     Interpolat<Vector3D> position;
 
     PositionSource(const Vector3D& position);
@@ -81,9 +85,8 @@ class PositionSource : public Source
     }
 };
 
-class PointSource : public PositionSource
-{
-  public:
+class PointSource : public PositionSource {
+public:
     PointSource(const Vector3D& p) : PositionSource(p) {
         type          = 1;
         dopplerEffect = true;
@@ -97,15 +100,14 @@ class PointSource : public PositionSource
 
     void doInterpolationStep(wonder_frames_t blocksize);
 
-  private:
+private:
     DelayCoeff calcDelayCoeff(const Speaker& spk, const Vector3D& vec);
 
     bool isFocused(const Vector3D& src);
 };
 
-class PlaneWave : public PositionSource
-{
-  public:
+class PlaneWave : public PositionSource {
+public:
     // A plane wave has an originating Position and a direction. The position is inherited
     // from PositionSource.
     Interpolat<Angle> angle;
@@ -130,13 +132,12 @@ class PlaneWave : public PositionSource
         PositionSource::reset();
     }
 
-  private:
+private:
     DelayCoeff calcDelayCoeff(const Speaker& spk, const Angle& angle);
 };
 
-class SourceAggregate
-{
-  public:
+class SourceAggregate {
+public:
     SourceAggregate(Vector3D initialPos, float negDelay);
 
     ~SourceAggregate();
@@ -149,9 +150,8 @@ class SourceAggregate
     float angle;  // for preserving angle when type of source is changed back and forth
 };
 
-class SourceArray : public std::vector<SourceAggregate*>
-{
-  public:
+class SourceArray : public std::vector<SourceAggregate*> {
+public:
     SourceArray(int noSources, float negDelay);
 
     ~SourceArray();

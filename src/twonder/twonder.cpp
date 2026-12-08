@@ -298,9 +298,8 @@ bool initialize_jack() {
 
 //--------------------------------MoveCommand---------------------------------//
 
-class MoveCommand : public Command
-{
-  public:
+class MoveCommand : public Command {
+public:
     MoveCommand(Vector3D& v, int id = 0, TimeStamp timestamp = (float)0,
                 int durationInSamples = 10240)
         : Command(timestamp) {
@@ -311,7 +310,7 @@ class MoveCommand : public Command
 
     void execute();
 
-  private:
+private:
     Vector3D destination;
     unsigned int sourceId;
     unsigned int duration;  // in samples
@@ -336,9 +335,8 @@ void MoveCommand::execute() {
 
 //--------------------------------AngleCommand--------------------------------//
 
-class AngleCommand : public Command
-{
-  public:
+class AngleCommand : public Command {
+public:
     AngleCommand(float af, int id = 0, TimeStamp timestamp = (float)0,
                  int durationInSamples = 10240)
         : Command(timestamp) {
@@ -349,7 +347,7 @@ class AngleCommand : public Command
 
     void execute();
 
-  private:
+private:
     float angle;
     unsigned int sourceId;
     unsigned int duration;  // in samples
@@ -369,15 +367,14 @@ void AngleCommand::execute() {
 
 //--------------------------------TypeChangeCommand---------------------------//
 
-class TypeChangeCommand : public Command
-{
-  public:
+class TypeChangeCommand : public Command {
+public:
     TypeChangeCommand(int id, int type, TimeStamp ts = (float)0);
     ~TypeChangeCommand();
 
     void execute();
 
-  private:
+private:
     unsigned int sourceId;
     unsigned int type;
     Source* srcPtr;
@@ -423,14 +420,13 @@ TypeChangeCommand::~TypeChangeCommand() {
 
 //------------------------------DopplerChangeCommand--------------------------//
 
-class DopplerChangeCommand : public Command
-{
-  public:
+class DopplerChangeCommand : public Command {
+public:
     DopplerChangeCommand(int id, bool dopplerOn, TimeStamp ts = (float)0);
 
     void execute();
 
-  private:
+private:
     unsigned int sourceId;
     bool useDoppler;
 };
@@ -792,8 +788,7 @@ int main(int argc, char* argv[]) {
         }
 
         speakers = new SpkArray(twonderConf->speakersConfigfile, twonderConf->dtdDir);
-    }
-    catch (std::exception& e) {
+    } catch (std::exception& e) {
         std::cerr << "could not read speaker configuration file "
                   << twonderConf->speakersConfigfile << ", exiting now... " << std::endl;
         std::exit(EXIT_FAILURE);
@@ -815,8 +810,7 @@ int main(int argc, char* argv[]) {
             std::cout << "[twonder] starting OSCServer" << std::endl;
             oscServer = new OSCServer(twonderConf->listeningPort);
         }
-    }
-    catch (OSCServer::EServ) {
+    } catch (OSCServer::EServ) {
         std::cerr << "[twonder] Could not create server on port "
                   << twonderConf->listeningPort
                   << ", maybe the server( using the "

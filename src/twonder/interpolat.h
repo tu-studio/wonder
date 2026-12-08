@@ -32,13 +32,15 @@
 #include "types.h"
 
 template<class T>
-class Interpolat
-{
-  public:
+class Interpolat {
+public:
     Interpolat(const T& value)
-        : currentValue(value), targetValue(value), targetTime(0.f) {}
+        : currentValue(value), targetValue(value), targetTime(0.f) {
+    }
 
-    const T& getCurrentValue() const { return currentValue; }
+    const T& getCurrentValue() const {
+        return currentValue;
+    }
 
     const T getTargetValue(wonder_frames_t blocksize) const {
         if (targetTime == (wonder_frames_t)0) {
@@ -71,7 +73,7 @@ class Interpolat
         targetTime   = (wonder_frames_t)0;
     }
 
-  private:
+private:
     T currentValue;
     T targetValue;
 

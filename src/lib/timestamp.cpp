@@ -30,13 +30,20 @@
 
 int TimeStamp::sampleRate = 0;
 
-void TimeStamp::initSampleRate(int newSampleRate) { sampleRate = newSampleRate; }
+void TimeStamp::initSampleRate(int newSampleRate) {
+    sampleRate = newSampleRate;
+}
 
-TimeStamp::TimeStamp(wonder_frames_t time) : time(time) {}
+TimeStamp::TimeStamp(wonder_frames_t time) : time(time) {
+}
 
-TimeStamp::TimeStamp(float sec) { time = wonder_frames_t(sec * sampleRate); }
+TimeStamp::TimeStamp(float sec) {
+    time = wonder_frames_t(sec * sampleRate);
+}
 
-wonder_frames_t TimeStamp::getTime() const { return time; }
+wonder_frames_t TimeStamp::getTime() const {
+    return time;
+}
 
 bool TimeStamp::operator<(TimeStamp const& other) const {
     if (this->time < other.time) {
@@ -62,4 +69,6 @@ TimeStamp& TimeStamp::operator-=(TimeStamp const& other) {
     return *this;
 }
 
-bool TimeStamp::operator==(TimeStamp const& other) const { return time == other.time; }
+bool TimeStamp::operator==(TimeStamp const& other) const {
+    return time == other.time;
+}

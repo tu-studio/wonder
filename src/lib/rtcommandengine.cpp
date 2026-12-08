@@ -53,8 +53,9 @@ void RTCommandEngine::mergeIncomingCommands() {
         // would compare the Command pointers, i.e. memory addresses. merge() is stable,
         // so commands with equal timestamps stay in arrival order.
         accumulatedCommands.merge(*queuedCommandList,
-                                  [](const Command* a, const Command* b)
-                                  { return a->getTimeStamp() < b->getTimeStamp(); });
+                                  [](const Command* a, const Command* b) {
+                                      return a->getTimeStamp() < b->getTimeStamp();
+                                  });
 
         if (commandsToBeFreed == nullptr) {
             commandsToBeFreed = queuedCommandList;
@@ -94,7 +95,9 @@ void RTCommandEngine::scheduleCommandListForDeletion(CommandList* commandList) {
                               commandList->begin(), commandList->end());
 }
 
-void RTCommandEngine::processCommand(Command* command) { command->execute(); }
+void RTCommandEngine::processCommand(Command* command) {
+    command->execute();
+}
 
 void RTCommandEngine::evaluateCommands(TimeStamp timeStamp) {
     mergeIncomingCommands();

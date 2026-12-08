@@ -36,7 +36,8 @@
 
 Source::~Source() = default;
 
-PositionSource::PositionSource(const Vector3D& p) : position(p) {}
+PositionSource::PositionSource(const Vector3D& p) : position(p) {
+}
 
 DelayCoeff PointSource::getDelayCoeff(const Speaker& speaker) {
     return calcDelayCoeff(speaker, position.getCurrentValue());
@@ -51,7 +52,9 @@ void PointSource::doInterpolationStep(wonder_frames_t blocksize) {
     position.doInterpolationStep(blocksize);
 }
 
-static float hanning(float x) { return 1 - (0.5 * cosf(M_PI * x) + 0.5); }
+static float hanning(float x) {
+    return 1 - (0.5 * cosf(M_PI * x) + 0.5);
+}
 
 /// NOTE: this "cleaned up"-version was scrubbed of some essential parts
 /// - slope correction
