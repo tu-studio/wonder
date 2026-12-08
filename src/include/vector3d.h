@@ -42,18 +42,6 @@ class Vector3D
 
     float length() const { return std::sqrt(v0 * v0 + v1 * v1 + v2 * v2); }
 
-    void set(const float x, const float y, const float z) {
-        v0 = x;
-        v1 = y;
-        v2 = z;
-    }
-
-    float x() { return v0; }
-
-    float y() { return v1; }
-
-    float z() { return v2; }
-
   private:
     float v0, v1, v2;
 };

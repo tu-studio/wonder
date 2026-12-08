@@ -34,11 +34,7 @@ Command::~Command() = default;
 
 void Command::execute() {}
 
-Command::Command() : timeStamp(0.f) {}
-
 Command::Command(TimeStamp timeStamp) : timeStamp(timeStamp) {}
-
-bool Command::operator<(const Command& other) { return timeStamp < other.timeStamp; }
 
 TimeStamp Command::getTimeStamp() const { return timeStamp; }
 

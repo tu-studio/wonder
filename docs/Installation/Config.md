@@ -1,27 +1,24 @@
-# Wonder Configuration
+# twonder Configuration
 
-Wonder's configuration files must be put in `/usr/local/etc/wonder`.
+twonder's configuration files must be put in `/usr/local/etc/wonder`.
 
 ## Cluster configuration
 
-`/usr/local/etc/wonder/cluster.conf` sets environment variables for wonder. You should
-set the IP address of your CWonder machine, the JACK setup information
-and the negative delay length in meters for focused sources.
+`/usr/local/etc/wonder/cluster.conf` sets environment variables for the twonder
+services. You should set the IP address of the controller (cwonder or OSC-Kreuz),
+the JACK setup information and the negative delay length in meters for focused
+sources.
 
 ```bash
 CWONDER_IP='8.8.8.8';
 
-# optionally set the port of the cwonder (especially relevant if using OSC-Kreuz as a cwonder replacement)
+# optionally set the port of the controller (especially relevant if using OSC-Kreuz)
 CWONDER_PORT=4999
 
-# only use these when connecting twonder to the OSC-Kreuz as cWonder replacement
+# only use these when connecting twonder to the OSC-Kreuz
 # twonders will listen to multicast as well as unicast
 MULTICAST_GROUP=239.2.3.11
 MULTICAST_PORT=58300
-# Ping rate of cwonder in seconds (uses JACK_SAMPLERATE to calculate seconds)
-CWONDER_PING=2;
-
-NUM_SOURCES=64;
 
 # Negative delay for focused sources (in meters)
 NEG_DELAY=7.585;
@@ -36,10 +33,6 @@ JACK_INPUTS=128;
 JACK_OUTPUTS=128;
 ```
 
-## CWonder 
-
-`/usr/local/etc/wonder/cwonder_config.xml` sets the project path, number of sources and room geometry.
-
 ## TWonder
 
 `twonder_config.xml` configures location specific rendering variables.
@@ -48,23 +41,14 @@ Focus limit sets the maximum distance between virtual source and speaker.
 Focus margin sets the area in which the focused source fades out.
 Speaker distance sets the distance between two speakers in one speaker array.
 
-### Node configuration
+### Speaker arrays
 
-Every node (machine with twonder instance) needs a separate configuration.
-`twonder.conf` sets the node name and a bash array that describes the speaker
-setup. Following configures a node named riviera and a speaker setup with four
-speaker arrays each having 16 channels.
-
-```bash
-NODE=riviera;
-CHANNELS='16 16 16 16';
-```
-
-`twonder_speakerarray.xml` for one speaker array or numbered
-`twonder_speakerarray1.xml`, `twonder_speakerarray2.xml`, etc. in `speakers/nodename/`
-are describing the position and direction of speaker arrays.
+Each twonder instance renders one speaker array file. The start scripts launch one
+instance per file matching `/usr/local/etc/wonder/twonder/speaker-positions/twonder_*`.
+These files describe the position and direction of the speaker segments.
 
 normalx, normaly, normalz set the normal unit vector in the direction of the speakers.
+The `id` and `winwidth` attributes are required by the DTD but ignored by twonder.
 
 ```xml
 <?xml version="1.0"?>

@@ -36,14 +36,9 @@ class Angle
     Angle(float angle);
     Angle(const Angle& other);
 
-    const Angle& operator=(float angle);
-
-    Angle operator+(float addAngle) const;
     Angle operator+(const Angle& other) const;
     Angle operator-(const Angle& other) const;
     Angle operator*(float factor) const;
-
-    operator float() const;
 
     Vector3D getNormal() const;
 

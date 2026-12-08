@@ -4,7 +4,7 @@
  *  http://swonder.sourceforge.net                                                   *
  *                                                                                   *
  *                                                                                   *
- *  Technische Universit‰t Berlin, Germany                                           *
+ *  Technische Universit√§t Berlin, Germany                                           *
  *  Audio Communication Group                                                        *
  *  www.ak.tu-berlin.de                                                              *
  *  Copyright 2006-2008                                                              *
@@ -25,45 +25,7 @@
  *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.       *
  *                                                                                   *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
-
 #pragma once
 
-#include <string>
-#include <vector>
-
-#include "config.h"
-#include "vector3d.h"
-
-namespace xmlpp
-{
-class Node;
-}
-
-class CwonderConfig
-{
-  public:
-    CwonderConfig(int argc, char* argv[]);
-
-    int readConfig();
-
-    bool basicMode;
-
-    int pingRate;
-
-    std::string cwonderConfigFile;
-
-    const char* listeningPort;
-
-    std::string projectPath;
-    int maxNoSources;
-
-    std::string roomName;
-    std::vector<Vector3D> renderPolygonPoints;
-
-  private:
-    void parseArgs(int argc, char** argv);
-    void getSettings(xmlpp::Node* node);
-    void getRenderPolygon(xmlpp::Node* node);
-};
-
-extern CwonderConfig* cwonderConf;
+#define CONFIG_DIR "@WONDER_CONFIG_DIR@"
+#define DATA_DIR "@WONDER_DATA_DIR@"

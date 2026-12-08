@@ -1,18 +1,11 @@
-site_name: WONDER
+site_name: TWONDER
 repo_url: https://github.com/tu-studio/wonder/
 nav:
   - Home: index.md
-  - Components:
-    - CWonder: Components/CWonder.md
-    - TWonder: Components/TWonder.md
-    # - XWonder: Components/XWonder.md
+  - TWonder: Components/TWonder.md
   - OSC Commands:
     - Generic: OSC/OSC.md
-    - CWonder:
-      - Usage: OSC/CWonder.md
-      # - OSC Message: OSC/CWonder_Messages.md
     - TWonder: OSC/TWonder.md
-    # - XWonder: OSC/XWonder.md
   - Installation:
     - Build: Installation/Build.md
     - Configuration: Installation/Config.md

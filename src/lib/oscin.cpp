@@ -29,7 +29,6 @@
 #include "oscin.h"
 
 #include <iostream>
-#include <sstream>
 
 void err_handler(int num, const char *msg, const char *where){
     std::cout << "Error " << num << " while creating server in function " << where <<  ": " << msg << std::endl;
@@ -86,33 +85,4 @@ void OSCServer::addMethod(const char* path, const char* types, lo_method_handler
 void OSCServer::send(lo_address addr, const char* path, const char* types, const char* value){
     lo::Address a(addr, false);
     a.send_from(serverThread, path, types, value);
-}
-
-
-std::string OSCServer::getContent(const char* path, const char* types, lo_arg** argv,
-                                  int argc) {
-    std::ostringstream contents;
-
-    contents << "[OSCServer::" << path << "]   ";
-
-    for (int i = 0; i < argc; ++i) {
-        contents << types[i] << "=";
-
-        switch (types[i]) {
-        case 's':
-            contents << &argv[i]->s;
-            break;
-
-        case 'f':
-            contents << argv[i]->f;
-            break;
-
-        case 'i':
-            contents << argv[i]->i;
-        }
-
-        contents << "   ";
-    }
-
-    return contents.str();
 }

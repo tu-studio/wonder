@@ -46,11 +46,10 @@ DelayCoeff PointSource::getTargetDelayCoeff(const Speaker& speaker,
 }
 
 void PointSource::doInterpolationStep(wonder_frames_t blocksize) {
-    didFocusCalc = false;
     position.doInterpolationStep(blocksize);
 }
 
-float hanning(float x) { return 1 - (0.5 * cosf(M_PI * x) + 0.5); }
+static float hanning(float x) { return 1 - (0.5 * cosf(M_PI * x) + 0.5); }
 
 /// NOTE: this "cleaned up"-version was scrubbed of some essential parts
 /// - slope correction
@@ -74,9 +73,6 @@ DelayCoeff PointSource::calcDelayCoeff(const Speaker& speaker,
     float window           = 1.0;  // used for interpolation out off focuslimit
     float inFocus;  // variable to calculate whether within the focus margin
 
-// #define focusAngularMax      0.75
-// #define focusAngularMaxRange 0.1
-
     // define a circular area around the speakers in which we adjust the amplitude factor
     // to get a smooth transition when moving through the speakers ( e.g. from focussed to
     // non-focussed sources )
@@ -93,37 +89,11 @@ DelayCoeff PointSource::calcDelayCoeff(const Speaker& speaker,
         // for focussed sources
         if (spkToSrcDistance > twonderConf->focusLimit) return DelayCoeff(0.0, 0.0);
 
-        // if (cosphi > focusAngularMax)  // if angle too large with the speaker array, we
-                                       // don't play this back to avoid too early arriving
-                                       // contributions to the wave front
-        //     return DelayCoeff(0.0, 0.0);
-
         inFocus = twonderConf->focusLimit - spkToSrcDistance;
         if (inFocus < twonderConf->focusMargin) {  // fade out within (fadelimit -
                                                    // fademargin up to fadelimit
             window = hanning(inFocus / twonderConf->focusMargin);
         }
-        // inFocus = focusAngularMax - cosphi;
-        // if (inFocus < focusAngularMaxRange) {  // fade out within (fadelimit - fademargin
-                                               // up to fadelimit
-        //     window = window * hanning(inFocus / focusAngularMaxRange);
-        // }
-
-
-        // if (twonderConf->slope) {
-            // we need a slope correction in case the speaker array has a slope
-        //     Vector3D src3D(sourcePos[0], sourcePos[1],
-        //                    sourcePos[1] < twonderConf->elevationY1
-        //                        ? twonderConf->elevationZ1
-        //                        : (twonderConf->elevationZ1
-        //                           + (sourcePos[1] - twonderConf->elevationY1)
-        //                                 * (twonderConf->slope)));
-        //     Vector3D diff3D  = speaker.get3DPos() - src3D;
-        //     normalProjection = diff3D * speaker.get3DNormal();
-        //     spkToSrcDistance = diff3D.length();
-        //     delay            = spkToSrcDistance;
-        // }
-
         // if rendering focussed sources we need to use a "negative delay",
         // i.e. make use of a certain amount of already added pre delay
         // and so we don't get any phase inversion we only use positve numbers
@@ -131,8 +101,6 @@ DelayCoeff PointSource::calcDelayCoeff(const Speaker& speaker,
         delay = -delay;  // yes, negative delay, will be substracted effectively from the
                          // predelay
                          // NOTE: I'm not sure if these should be negative... (MB)
-        //   normalProjection = - normalProjection; // this one is not used anymore
-        //   further on
     }
 
     float amplitudeFactor = 0.0;
@@ -144,8 +112,6 @@ DelayCoeff PointSource::calcDelayCoeff(const Speaker& speaker,
         amplitudeFactor =
             (sqrtf(twonderConf->reference / (twonderConf->reference + delay)))
             * (cosphi / sqrtf(spkToSrcDistance));
-        // amplitudeFactor = ( sqrtf( twonderConf->reference / ( twonderConf->reference +
-        // normalProjection ) ) ) * ( cosphi / sqrtf( srcToSpkDistance ) );
     } else {
         float behind =
             sqrtf(twonderConf->reference / (twonderConf->reference + transitionRadius))
@@ -212,8 +178,6 @@ bool PointSource::isFocused(const Vector3D& sourcePos) {
         yold = ynew;
     }
 
-    didFocusCalc = true;
-    wasFocused   = inside;
     return inside;
 }
 

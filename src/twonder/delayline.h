@@ -37,12 +37,6 @@ class DelayLine
     // to setup the crossfade factors according to the runtime audio blocksize !
     static void initFadeBuffers(const unsigned int blockSize);
 
-    enum CrossfadeType
-    {
-        dB3,
-        dB6
-    };
-
     // maxDelay is the maximum possible negative delay this DelayLine can handle. In
     // meters.
     DelayLine(float maxDelay = 10.0);
@@ -53,15 +47,13 @@ class DelayLine
 
     // read samples from this delayLine, make sure to set the contents of samples to 0.0
     // before
-    void get(unsigned int sampleDelay, float* samples, unsigned int nsamples);
-    void get(DelayCoeff& coeff, float* samples, unsigned int nsamples);
     void get(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
              unsigned int nsamples);
-    void getInterp(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
-                   unsigned int nsamples);
 
+    // read samples with a crossfade (-3dB crossover point) between the two delay
+    // positions instead of resampling
     void getFadej(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
-                  unsigned int nsamples, CrossfadeType fadeType = dB3);
+                  unsigned int nsamples);
 
   private:
     // The length of this buffer in samples.
@@ -72,11 +64,9 @@ class DelayLine
     float maxDelay;
     float* line;
     int writePos;
-    int readPos;
     float readPosF;
 
-    // arrays of actual blockSize ( determined at runtime ) containing
-    // factors for crossfading with either a -3dB or -6dB crossover point
+    // array of actual blockSize ( determined at runtime ) containing
+    // factors for crossfading with a -3dB crossover point
     static float* fadeIn3dB;
-    static float* fadeIn6dB;
 };

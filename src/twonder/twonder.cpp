@@ -27,26 +27,15 @@
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 #include <jack/jack.h>
-#include <sys/stat.h>
-#include <sys/types.h>
 
-#include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <csignal>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <fstream>
-#include <functional>
-#include <iomanip>
 #include <iostream>
-#include <memory>
-#include <ratio>
-#include <sstream>
 #include <string>
 #include <thread>
-#include <utility>
-#include <vector>
 
 #ifdef WONDER_SYSTEMD
 #include <systemd/sd-daemon.h>
@@ -148,8 +137,7 @@ int process(jack_nframes_t nframes, void* arg) {
             if ((*sources)[j]->source->hasDopplerEffect()) {
                 (*sources)[j]->inputline->get(c, c2, output, nframes);
             } else {
-                (*sources)[j]->inputline->getFadej(c, c2, output, nframes,
-                                                   DelayLine::dB3);
+                (*sources)[j]->inputline->getFadej(c, c2, output, nframes);
             }
         }
     }
@@ -168,10 +156,6 @@ int process(jack_nframes_t nframes, void* arg) {
 
 bool initialize_jack() {
     bool running = false;  // Initialization status
-
-    // not needed since we make the connections after the jack client is started
-    // int available_inputs  = 0;      // Number of physically available inputs
-    // int available_outputs = 0;      // Number of physically available outputs
 
     const char* client_name = twonderConf->jackName;  // Get name from twonderConfig
     jack_options_t options  = JackNoStartServer;  // No options needed, since we use the
@@ -287,106 +271,10 @@ bool initialize_jack() {
         }
     }
 
-    /* ==========================================================================
-
-    The following code is disabled, because we connect the JACK client ports differently
-
-    ========================================================================== */
-
-    // // 9. Connect the audio inputs of the soundcard with the input ports of the JACK
-    // // client (JACK calls them "output ports", because they are readable by the JACK
-    // // client).
-    // if (running) {
-    //     const char** ports = jack_get_ports(jackClient, nullptr, nullptr,
-    //                                         JackPortIsPhysical | JackPortIsOutput);
-
-    //     if (ports == nullptr) {
-    //         running = false;
-    //         std::cerr << "[JACK][ERROR]: No physical audio input (capture) ports are "
-    //                      "available!\n";
-    //     }
-
-    //     // Proceed only if the soundcard has physical audio input (capture) ports!
-    //     if (running) {
-    //         for (int i = 0; i < twonderConf->noSources; ++i) {
-    //             if (!((ports[i] == nullptr)
-    //                   || (jack_port_name(jackInputs[i])
-    //                       == nullptr))) {  // Do not connect to NULL ports
-    //                  jack_connect(jackClient, ports[i], jack_port_name(jackInputs[i]));
-    //                 available_inputs++;
-    //             } else {
-    //                 // Remove JACK client input ports that have no corresponding
-    //                 soundcard
-    //                 // audio input (capture) port.
-    //                 jack_port_unregister(jackClient, jackInputs[i]);
-    //             }
-    //         }
-    //     }
-
-    //     jack_free(ports);  // Free the memory allocated by jack_get_ports(...)
-    // }
-
-    // // 10. Connect the output ports of the JACK client with the audio outputs of the
-    // // soundcard (JACK calls them "input ports", because they are writable by the JACK
-    // // client).
-    // if (running) {
-    //     const char** ports = jack_get_ports(jackClient, nullptr, nullptr,
-    //                                         JackPortIsPhysical | JackPortIsInput);
-
-    //     if (ports == nullptr) {
-    //         running = false;
-    //         std::cerr << "[JACK][ERROR]: No physical audio output (playback) ports are
-    //         "
-    //                      "available!\n";
-    //     }
-
-    //     // Proceed only if the soundcard has physical audio output (playback) ports and
-    //     // take care of the usable loudspeakers!
-    //     if (running) {
-    //         for (size_t i = 0; i < speakers->size(); ++i) {
-    //             if (!((jack_port_name(jackOutputs[i]) == nullptr)
-    //                   || (ports[i] == nullptr))) {  // Do not connect to NULL ports
-    //                 jack_connect(jackClient, jack_port_name(jackOutputs[i]), ports[i]);
-    //                 available_outputs++;
-    //             } else {
-    //                 // Remove the JACK client output port that can not be connected to
-    //                 the
-    //                 // soundcard audio output (playback) port.
-    //                 jack_port_unregister(jackClient, jackOutputs[i]);
-    //             }
-    //         }
-    //     }
-
-    //     jack_free(ports);  // Free the memory allocated by jack_get_ports(...)
-    // }
-
-    // 11. Everything is set up correctly, now print a final message with the parameters
+    // 9. Everything is set up correctly, now print a final message with the parameters
     // of the JACK client.
     if (running) {
         std::cout << "\n" << std::endl;
-
-        /* ==========================================================================
-
-        We will not check if we have enough inputs and outputs, because we will connect
-        the JACK client ports differently
-
-        ========================================================================== */
-
-        // // Correct the number of available sources (inputs).
-        // if (twonderConf->noSources != available_inputs) {
-        //     std::cout << "[JACK][WARNING]: Total number of sources changed from "
-        //               << twonderConf->noSources << " to " << available_inputs
-        //               << " due to input limitations of the soundcard!" << std::endl;
-        //     twonderConf->noSources = available_inputs;
-        // }
-
-        // // Correct the number of available speakers (outputs).
-        // if (static_cast<int>(speakers->size()) != available_outputs) {
-        //     std::cout << "[JACK][WARNING]: Total number of speakers changed from "
-        //               << speakers->size() << " to " << available_outputs
-        //               << " due to output limitations of the soundcard!" << std::endl;
-        //     speakers->resize(available_outputs);
-        // }
 
         std::chrono::duration<float, std::milli> delay_msec(
             1.0 / jack_get_sample_rate(jackClient) * jack_get_buffer_size(jackClient)
@@ -890,16 +778,10 @@ int main(int argc, char* argv[]) {
     }
 
     // add signal handlers
-#ifdef WIN32
-    std::signal(SIGINT, signalHandler);
-    std::signal(SIGABRT, signalHandler);
-    std::signal(SIGTERM, signalHandler);
-#else
     std::signal(SIGQUIT, signalHandler);
     std::signal(SIGTERM, signalHandler);
     std::signal(SIGHUP, signalHandler);
     std::signal(SIGINT, signalHandler);
-#endif
 
     // read the speaker configuration file
     try {

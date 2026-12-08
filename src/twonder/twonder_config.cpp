@@ -38,7 +38,7 @@
 #include <iostream>
 #include <sstream>
 
-
+#include "config.h"
 #include "wonder_path.h"
 
 TwonderConfig* twonderConf = nullptr;
@@ -82,12 +82,6 @@ TwonderConfig::TwonderConfig(int argc, char* argv[]) {
     focusLimit      = 0.0;
     focusMargin     = 0.0;
     speakerDistance = 0.0;
-
-    elevationY1 = 0.0;
-    elevationY2 = 0.0;
-    elevationZ1 = 0.0;
-    elevationZ2 = 0.0;
-    slope       = 0.0;
 
     parseArgs(argc, argv);
 

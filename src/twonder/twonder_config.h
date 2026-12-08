@@ -33,7 +33,6 @@
 #include <string>
 #include <vector>
 
-#include "config.h"
 #include "vector3d.h"
 
 namespace xmlpp
@@ -90,12 +89,6 @@ class TwonderConfig
 
     float reference;
     float speakerDistance;
-
-    float elevationY1;
-    float elevationY2;
-    float elevationZ1;
-    float elevationZ2;
-    float slope;
 
   private:
     void parseArgs(int argc, char* argv[]);

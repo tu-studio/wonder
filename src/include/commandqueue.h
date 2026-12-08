@@ -28,25 +28,23 @@
 
 #pragma once
 
+#include <pthread.h>
+
 #include <chrono>
 #include <list>
 #include <thread>
 
 #include "jackringbuffer.h"
-#include "pthread.h"
 #include "timestamp.h"
 
 class Command
 {
   public:
-    Command();
     Command(TimeStamp timeStamp);
 
     virtual ~Command();
 
     virtual void execute();
-
-    bool operator<(const Command& other);
 
     TimeStamp getTimeStamp() const;
 

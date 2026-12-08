@@ -28,9 +28,7 @@
 
 #pragma once
 
-#include <iostream>
-
-#include "commandqueue.h"
+#include "timestamp.h"
 #include "types.h"
 
 template<class T>

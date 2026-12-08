@@ -31,9 +31,6 @@
 #include <lo/lo.h>
 #include <lo/lo_cpp.h>
 
-
-#include <string>
-
 /// A wrapper class for the liblo osc server
 class OSCServer
 {
@@ -49,7 +46,6 @@ class OSCServer
 
     void addMethod(const char* path, const char* types, lo_method_handler h,
                    void* user_data = nullptr);
-    std::string getContent(const char* path, const char* types, lo_arg** argv, int argc);
 
     // currently only one value as content is allowed
     void send(lo_address addr, const char* path, const char* types, const char* value);

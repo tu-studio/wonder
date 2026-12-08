@@ -32,3 +32,6 @@
 
 // Type to represent the sampleclock of wonder
 typedef uint32_t wonder_frames_t;
+
+/// Maximum value that can be stored in wonder_frames_t
+#define WONDER_MAX_FRAMES (4294967295U)

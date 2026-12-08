@@ -17,7 +17,9 @@ hide:
 |/source/position|i f f |id|x coordinate [ meters ]|y coordinate [ meters ]| | | |
 |/source/position|i f f f |id|x coordinate [ meters ]|y coordinate [ meters ]|duration [ seconds ]| | |
 |/source/position|i f f f f|id|x coordinate [ meters ]|y coordinate [ meters ]|duration [ seconds ]|timestamp [ seconds ]| |
-|/source/position|i f f f f f|id|x coordinate [ meters ]|y coordinate [ meters ]|not used|timestamp [ seconds ]|duration [ seconds ]|
+|/source/position3D|i f f f|id|x coordinate [ meters ]|y coordinate [ meters ]|z coordinate [ meters ]| | |
+|/source/position3D|i f f f f|id|x coordinate [ meters ]|y coordinate [ meters ]|z coordinate [ meters ]|duration [ seconds ]| |
+|/source/position3D|i f f f f f|id|x coordinate [ meters ]|y coordinate [ meters ]|z coordinate [ meters ]|duration [ seconds ]|timestamp [ seconds ]|
 | | | | | | | | |
 |/source/dopplerEffect|i i|id|on [ 0 = false, 1 = true ]| | | | |
 |/source/dopplerEffect| i i f |id|on [ 0 = false, 1 = true ]|timestamp [ seconds ]| | | |

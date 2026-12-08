@@ -28,19 +28,13 @@
 
 #include "speaker.h"
 
-#include <iostream>
+#include <cmath>
 
 Speaker::Speaker(float x, float y, float z, float normalx, float normaly, float normalz,
                  float cosAlpha) {
-    pos[0] = x;
-    pos[1] = y;
-
     pos3D[0] = x;
     pos3D[1] = y;
     pos3D[2] = z;
-
-    normal[0] = normalx;
-    normal[1] = normaly;
 
     normal3D[0] = normalx;
     normal3D[1] = normaly;
@@ -77,8 +71,8 @@ void SpkArray::addSpeakers(Segment* segment) {
 
         // Calculate energy compensation for elevations of speakers (i.e.
         // speakerSpacing[2] != 0)
-        Vector2D xyVec(speakerSpacing[0], speakerSpacing[1]);
-        float alpha = atanf(speakerSpacing[2] / xyVec.length());
+        float xyLength = std::hypot(speakerSpacing[0], speakerSpacing[1]);
+        float alpha    = atanf(speakerSpacing[2] / xyLength);
         cosAlpha    = cosf(alpha);
     }
 

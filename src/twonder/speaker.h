@@ -28,12 +28,10 @@
 
 #pragma once
 
-#include <jack/jack.h>
-
+#include <string>
 #include <vector>
 
 #include "speakersegment.h"
-#include "vector2d.h"
 #include "vector3d.h"
 
 class Speaker
@@ -42,20 +40,14 @@ class Speaker
     Speaker(float x, float y, float z, float normalx, float normaly, float normalz,
             float cosAlpha);
 
-    const Vector2D& getPos() const { return pos; }
-
     const Vector3D& get3DPos() const { return pos3D; }
-
-    const Vector2D& getNormal() const { return normal; }
 
     const Vector3D& get3DNormal() const { return normal3D; }
 
-    const float getCosAlpha() const { return cosAlpha; }
+    float getCosAlpha() const { return cosAlpha; }
 
   private:
-    Vector2D pos;
     Vector3D pos3D;
-    Vector2D normal;
     Vector3D normal3D;
     float cosAlpha;
 };

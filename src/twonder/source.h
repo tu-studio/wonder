@@ -28,15 +28,12 @@
 
 #pragma once
 
-#include <jack/jack.h>
-
 #include <vector>
 
 #include "angle.h"
 #include "delaycoeff.h"
 #include "delayline.h"
 #include "interpolat.h"
-#include "vector2d.h"
 #include "vector3d.h"
 
 class Speaker;
@@ -89,8 +86,6 @@ class PointSource : public PositionSource
     PointSource(const Vector3D& p) : PositionSource(p) {
         type          = 1;
         dopplerEffect = true;
-        didFocusCalc  = false;
-        wasFocused    = false;
     }
     PointSource() = delete;
     ~PointSource() = default;
@@ -105,8 +100,6 @@ class PointSource : public PositionSource
     DelayCoeff calcDelayCoeff(const Speaker& spk, const Vector3D& vec);
 
     bool isFocused(const Vector3D& src);
-    bool didFocusCalc;
-    bool wasFocused;
 };
 
 class PlaneWave : public PositionSource

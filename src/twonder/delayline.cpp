@@ -29,12 +29,11 @@
 #include "delayline.h"
 
 #include <cmath>
-#include <cstdio>
 
 #include "delaycoeff.h"
 
 DelayLine::DelayLine(float maxDelay)
-    : maxDelay(maxDelay), writePos(0), readPos(0), readPosF(0.0) {
+    : maxDelay(maxDelay), writePos(0), readPosF(0.0) {
     lineLength  = 65536;
     lineLengthF = ((float)lineLength) - 0.5;
 
@@ -57,54 +56,6 @@ void DelayLine::put(float* samples, unsigned int nsamples) {
     }
 }
 
-void DelayLine::get(unsigned int sampleDelay, float* samples, unsigned int nsamples) {
-    // calculate starting position
-    readPos = writePos - nsamples - sampleDelay;
-
-    // wrap around backwards if beginning of buffer is reached
-    if (readPos < 0) { readPos += lineLength; }
-
-    // actually this should never happen
-    if ((readPos < 0) || (readPos >= lineLength)) {
-        // printf("Error! readPos = %i in DelayLine::get()\n", readPos);
-        // prevent crash, audible clicks are better than complete failure
-        readPos = 0;
-    }
-
-    // read block of samples
-    for (unsigned int i = 0; i < nsamples; ++i) {
-        samples[i] += line[readPos];
-        ++readPos;
-
-        // wrap around if end of buffer is reached
-        if (readPos >= lineLength) { readPos = 0; }
-    }
-}
-
-void DelayLine::get(DelayCoeff& coeff, float* samples, unsigned int nsamples) {
-    // calculate starting position
-    readPos = writePos - nsamples - coeff.getSampleDelayRounded(maxDelay);
-
-    // wrap around backwards if beginning of buffer is reached
-    if (readPos < 0) { readPos += lineLength; }
-
-    // actually this should never happen
-    if ((readPos < 0) || (readPos >= lineLength)) {
-        // printf("Error! readPos = %i in DelayLine::get()\n", readPos);
-        // prevent crash, audible clicks are better than complete failure
-        readPos = 0;
-    }
-
-    // read block of samples, scaled according to delay coefficient
-    for (unsigned int i = 0; i < nsamples; ++i) {
-        samples[i] += line[readPos] * coeff.getFactor();
-        ++readPos;
-
-        // wrap around if end of buffer is reached
-        if (readPos >= lineLength) { readPos = 0; }
-    }
-}
-
 // This Function does a linear interpolation between the Coefficients during the
 // rendering. So this is basically able to implement movements of sources. Note that the
 // resampling algorithm implemented here is bad. no samplevalue interpolation.
@@ -119,7 +70,6 @@ void DelayLine::get(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
 
     // actually this should never happen
     if ((readPosF <= -1.0) || (readPosF >= lineLength)) {
-        // printf("Error! readPosF = %f in DelayLine::get()\n", readPosF);
         // prevent crash, audible clicks are better than complete failure
         readPosF = 0;
     }
@@ -143,266 +93,11 @@ void DelayLine::get(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
     }
 }
 
-// This function does a linear interpolation between the coefficients during the
-// rendering. So this is basically able to implement movements of sources. This does
-// linear resampling. The array indizes are calculated using a modified version of the
-// Bresenham algorithm. This function is faster than the function above. And the result is
-// also better.
-
-void DelayLine::getInterp(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
-                          unsigned int nsamples) {
-    int signedNSamples = nsamples;
-
-    float factor  = coeff0.getFactor();
-    float dfactor = (coeff1.getFactor() - coeff0.getFactor()) / signedNSamples;
-
-    int c0delay = coeff0.getSampleDelayRounded(maxDelay);
-    int c1delay = coeff1.getSampleDelayRounded(maxDelay);
-
-    // XXX: dt < 0 !!!!
-    int readPos = writePos - signedNSamples - c0delay;
-
-    if (readPos < 0) { readPos += lineLength; }
-
-    if ((readPos < 0) || (readPos >= lineLength)) {
-        // printf("Error! readPos = %i in DelayLine::getInterp()\n", readPos);
-        // prevent crash, audible clicks are better than complete failure
-        readPos = 0;
-    }
-
-    // if no interpolation is needed, don't do it
-    if (c0delay == c1delay) {
-        for (unsigned int i = 0; i < nsamples; ++i) {
-            samples[i] += line[readPos] * factor;
-            ++readPos;
-
-            if (readPos >= lineLength) { readPos = 0; }
-        }
-
-        return;
-    }
-
-    // XXX: c0 - c1 ?
-    int dt         = c0delay - c1delay + signedNSamples;
-    float* readptr = &(line[readPos]);
-    float interAdd = (float)dt / (float)signedNSamples;
-
-    // #define INTERPOL_MUST_BE_1 1.0
-#define INTERPOL_MUST_BE_1 0.5
-
-    if (dt < 0) {
-        while (interAdd <= -1.0) { interAdd += 1.0; }
-
-        if (-dt <= signedNSamples) {
-            float interpol = INTERPOL_MUST_BE_1;
-            int acc        = signedNSamples / 2;
-
-            for (int i = 0; i < signedNSamples; ++i) {
-                float out = *readptr;
-
-                out *= interpol;
-                interpol = 1.0 - interpol;
-
-                --readptr;
-
-                if (readptr < line) { readptr += lineLength; }
-
-                out += (*readptr) * interpol;
-                interpol += interAdd;
-
-                if (interpol < 0.0) { interpol += 1.0; }
-
-                interpol = 1.0 - interpol;
-
-                acc += dt;  // dt < 0
-
-                if (acc < 0) {
-                    acc += signedNSamples;
-                } else {
-                    ++readptr;
-
-                    if (readptr >= (line + lineLength)) {
-                        readptr -= lineLength;
-
-                        // prevent crash, audible clicks are better than complete failure
-                        if (readptr >= (line + lineLength)) { readptr = line; }
-                    }
-                }
-
-                samples[i] += out * factor;
-                factor += dfactor;
-            }
-        } else {
-            float interpol = INTERPOL_MUST_BE_1;
-            int sadd  = dt / signedNSamples + 1;  // XXX:is this right? or: /(x+1) ???
-            int newDt = (-dt)
-                        + (dt / signedNSamples)
-                              * signedNSamples;  // XXX:right? or: ( a + b ) * c ???
-            int acc = signedNSamples / 2;
-
-            for (int i = 0; i < signedNSamples; ++i) {
-                float out = *readptr;
-
-                out *= interpol;
-                interpol = 1.0 - interpol;
-
-                --readptr;
-
-                if (readptr < line) {
-                    readptr += lineLength;
-
-                    // prevent crash, audible clicks are better than complete failure
-                    if (readptr < (line)) { readptr = line; }
-                }
-
-                out += (*readptr) * interpol;
-
-                interpol += interAdd;
-
-                if (interpol < 0) { interpol += 1; }
-
-                interpol = 1.0 - interpol;
-
-                acc -= newDt;  // dt < 0
-
-                if (acc <= 0) {
-                    acc += signedNSamples;
-                    --readptr;
-                }
-
-                readptr += sadd;
-
-                if (readptr < line) {
-                    readptr += lineLength;
-
-                    // prevent crash, audible clicks are better than complete failure
-                    if (readptr < (line)) { readptr = line; }
-                } else if (readptr >= (line + lineLength)) {
-                    readptr -= lineLength;
-
-                    // prevent crash, audible clicks are better than complete failure
-                    if (readptr >= (line + lineLength)) { readptr = line; }
-                }
-
-                samples[i] += out * factor;
-                factor += dfactor;
-            }
-        }
-    } else {  // dt >=0
-        while (interAdd >= 1.0) { interAdd -= 1.0; }
-
-        if (dt <= signedNSamples) {
-            float interpol = INTERPOL_MUST_BE_1;
-            int acc        = signedNSamples / 2;
-
-            for (int i = 0; i < signedNSamples; ++i) {
-                float out = *readptr;
-
-                out *= interpol;
-                interpol = 1.0 - interpol;
-
-                ++readptr;
-
-                if (readptr >= (line + lineLength)) {
-                    readptr -= lineLength;
-
-                    // prevent crash, audible clicks are better than complete failure
-                    if (readptr >= (line + lineLength)) { readptr = line; }
-                }
-
-                out += (*readptr) * interpol;
-                interpol += interAdd;
-
-                if (interpol >= 1.0) { interpol -= 1.0; }
-
-                interpol = 1.0 - interpol;
-
-                acc -= dt;  // dt > 0
-
-                if (acc < 0) {
-                    acc += signedNSamples;
-                } else {
-                    --readptr;
-
-                    if (readptr < line) {
-                        readptr += lineLength;
-
-                        // prevent crash, audible clicks are better than complete failure
-                        if (readptr < (line)) { readptr = line; }
-                    }
-                }
-
-                samples[i] += out * factor;
-                factor += dfactor;
-            }
-        } else {
-            float interpol = INTERPOL_MUST_BE_1;
-            int sadd  = dt / signedNSamples - 1;  // XXX: is this right? or: /(x-1) ???
-            int newDt = (dt)
-                        - (dt / signedNSamples)
-                              * signedNSamples;  // XXX: right? or: ( a - b ) * c ???
-            int acc = signedNSamples / 2;
-
-            for (int i = 0; i < signedNSamples; ++i) {
-                float out = *readptr;
-
-                out *= interpol;
-                interpol = 1.0 - interpol;
-
-                readptr++;
-
-                if (readptr >= (line + lineLength)) {
-                    readptr -= lineLength;
-
-                    // prevent crash, audible clicks are better than complete failure
-                    if (readptr >= (line + lineLength)) { readptr = line; }
-                }
-
-                out += (*readptr) * interpol;
-                interpol += interAdd;
-
-                if (interpol >= 1.0) { interpol -= 1.0; }
-
-                interpol = 1.0 - interpol;
-
-                acc -= newDt;
-
-                if (acc <= 0) {
-                    acc += signedNSamples;
-                    readptr++;
-                }
-
-                readptr += sadd;
-
-                if (readptr >= (line + lineLength)) {
-                    readptr -= lineLength;
-
-                    // prevent crash, audible clicks are better than complete failure
-                    if (readptr >= (line + lineLength)) { readptr = line; }
-                }
-
-                samples[i] += out * factor;
-                factor += dfactor;
-            }
-        }
-    }
-}
-
 // Linear amplitude interpolation.
 // Crossfade between the delay positions.
 
 void DelayLine::getFadej(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
-                         unsigned int nsamples, CrossfadeType fadeType) {
-    // determine fade type, invalid values cause a default usage of the -3dB crossover
-    // point
-    float* fadeIn;
-
-    if (fadeType == dB6) {
-        fadeIn = fadeIn6dB;
-    } else {  // dB3
-        fadeIn = fadeIn3dB;
-    }
-
+                         unsigned int nsamples) {
     int c0delay = coeff0.getSampleDelayRounded(maxDelay);
     int c1delay = coeff1.getSampleDelayRounded(maxDelay);
 
@@ -414,7 +109,6 @@ void DelayLine::getFadej(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
     if (readPos0 < 0) { readPos0 += lineLength; }
 
     if ((readPos0 < 0) || (readPos0 >= lineLength)) {
-        // printf("Error! readPos0 = %i in DelayLine::getFadej()\n", readPos0);
         // prevent crash, audible clicks are better than complete failure
         readPos0 = 0;
     }
@@ -424,7 +118,6 @@ void DelayLine::getFadej(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
     if (readPos1 < 0) { readPos1 += lineLength; }
 
     if ((readPos1 < 0) || (readPos1 >= lineLength)) {
-        // printf("Error! readPos1 = %i in DelayLine::getFadej()\n", readPos1);
         // prevent crash, audible clicks are better than complete failure
         readPos1 = 0;
     }
@@ -441,8 +134,8 @@ void DelayLine::getFadej(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
         for (unsigned int i = 0; i < nsamples; ++i) {
             // actual sample value is sum of time-shifted, scaled and faded input samples
             // fade out is achieved via reversal of fade in
-            samples[i] += line[readPos0] * factor0 * fadeIn[nsamples - i - 1];
-            samples[i] += line[readPos1] * factor1 * fadeIn[i];
+            samples[i] += line[readPos0] * factor0 * fadeIn3dB[nsamples - i - 1];
+            samples[i] += line[readPos1] * factor1 * fadeIn3dB[i];
 
             ++readPos0;
             ++readPos1;
@@ -455,18 +148,11 @@ void DelayLine::getFadej(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
 }
 
 float* DelayLine::fadeIn3dB = nullptr;
-float* DelayLine::fadeIn6dB = nullptr;
 
 void DelayLine::initFadeBuffers(const unsigned int blockSize) {
     fadeIn3dB = new float[blockSize];
-    fadeIn6dB = new float[blockSize];
 
     float stepSize = 1.0 / (blockSize - 1);
 
-    for (unsigned int i = 0; i < blockSize; i++) {
-        float scaleFactor6dB = i * stepSize;
-
-        fadeIn6dB[i] = scaleFactor6dB;
-        fadeIn3dB[i] = sqrt(scaleFactor6dB);
-    }
+    for (unsigned int i = 0; i < blockSize; i++) { fadeIn3dB[i] = sqrt(i * stepSize); }
 }
