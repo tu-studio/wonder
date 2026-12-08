@@ -47,7 +47,13 @@ void RTCommandEngine::mergeIncomingCommands() {
     CommandList* queuedCommandList;
 
     while ((queuedCommandList = commandQueue.get()) != nullptr) {
-        accumulatedCommands.merge(*queuedCommandList);
+        // Keep accumulatedCommands sorted by timestamp. merge() without a comparator
+        // would compare the Command pointers, i.e. memory addresses. merge() is stable,
+        // so commands with equal timestamps stay in arrival order.
+        accumulatedCommands.merge(*queuedCommandList,
+                                  [](const Command* a, const Command* b) {
+                                      return a->getTimeStamp() < b->getTimeStamp();
+                                  });
 
         if (commandsToBeFreed == nullptr) {
             commandsToBeFreed = queuedCommandList;
@@ -95,11 +101,8 @@ void RTCommandEngine::evaluateCommands(TimeStamp timeStamp) {
     CommandList* commandList = getDueCommands(timeStamp);
 
     if (commandList) {
-        // XXX: evaluate commands that came in first first, basically what a queue should
-        // do,
-        //      but the queue used here is actually a LIFO ringbuffer, so we have to
-        //      reverse the list of commands -> ugly
-        commandList->reverse();
+        // commandList is in timestamp order, ties in arrival order (the jack ringbuffer
+        // is FIFO), so the newest of several same-time commands is executed last.
         std::for_each(commandList->begin(), commandList->end(), processCommand);
         scheduleCommandListForDeletion(commandList);
     }
