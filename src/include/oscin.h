@@ -36,8 +36,7 @@ class OSCServer
 {
   public:
     OSCServer(const char* port);
-    OSCServer(const char* port, const char* multicast_group,
-      const char* multicast_port);
+    OSCServer(const char* port, const char* multicast_group, const char* multicast_port);
 
     ~OSCServer();
 
@@ -54,6 +53,6 @@ class OSCServer
     {};
 
   private:
-    lo::ServerThread  serverThread;
+    lo::ServerThread serverThread;
     lo::ServerThread multicastServerThread;
 };

@@ -72,11 +72,15 @@ Segment::Segment(xmlpp::Node* node) : noSpeakers(0) {
 }
 
 SegmentArray::SegmentArray(std::string fileName, std::string dtdDir) {
-    if (readFromFile(fileName, dtdDir) != 0) { throw std::exception(); }
+    if (readFromFile(fileName, dtdDir) != 0) {
+        throw std::exception();
+    }
 }
 
 SegmentArray::~SegmentArray() {
-    for (Segment* segment : segments) { delete segment; }
+    for (Segment* segment : segments) {
+        delete segment;
+    }
 }
 
 int SegmentArray::readFromFile(std::string fileName, std::string dtdDir) {

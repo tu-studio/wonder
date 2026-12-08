@@ -91,7 +91,9 @@ void FreeQueue::put(CommandList* commandList) {
     //      An audible click is better than the whole system breaking down due to memory
     //      shortage
 
-    if (!write(reinterpret_cast<void*>(commandList))) { delete commandList; }
+    if (!write(reinterpret_cast<void*>(commandList))) {
+        delete commandList;
+    }
 }
 
 void FreeQueue::flush() {

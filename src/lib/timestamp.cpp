@@ -40,9 +40,13 @@ wonder_frames_t TimeStamp::getTime() const { return time; }
 
 bool TimeStamp::operator<(TimeStamp const& other) const {
     if (this->time < other.time) {
-        if (other.time < (this->time + (WONDER_MAX_FRAMES / 2))) { return true; }
+        if (other.time < (this->time + (WONDER_MAX_FRAMES / 2))) {
+            return true;
+        }
     } else {
-        if (this->time > (other.time - (WONDER_MAX_FRAMES / 2))) { return true; }
+        if (this->time > (other.time - (WONDER_MAX_FRAMES / 2))) {
+            return true;
+        }
     }
 
     return false;

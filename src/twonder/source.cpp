@@ -26,8 +26,10 @@
  *                                                                                   *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-#include <cmath>
 #include "source.h"
+
+#include <cmath>
+
 #include "delaycoeff.h"
 #include "speaker.h"
 #include "twonder_config.h"
@@ -130,9 +132,13 @@ DelayCoeff PointSource::calcDelayCoeff(const Speaker& speaker,
 }
 
 bool PointSource::isFocused(const Vector3D& sourcePos) {
-    if (twonderConf->ioMode == IOM_ALWAYSOUT) { return false; }
+    if (twonderConf->ioMode == IOM_ALWAYSOUT) {
+        return false;
+    }
 
-    if (twonderConf->ioMode == IOM_ALWAYSIN) { return true; }
+    if (twonderConf->ioMode == IOM_ALWAYSIN) {
+        return true;
+    }
 
     int n_points = twonderConf->renderPolygon.size();
     float xSrc   = sourcePos[0];
@@ -147,7 +153,7 @@ bool PointSource::isFocused(const Vector3D& sourcePos) {
     float y2;
     bool inside = false;
 
-    if(n_points == 0){
+    if (n_points == 0) {
         return false;
     }
     xold = twonderConf->renderPolygon[n_points - 1][0];

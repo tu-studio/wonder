@@ -73,7 +73,7 @@ void SpkArray::addSpeakers(Segment* segment) {
         // speakerSpacing[2] != 0)
         float xyLength = std::hypot(speakerSpacing[0], speakerSpacing[1]);
         float alpha    = atanf(speakerSpacing[2] / xyLength);
-        cosAlpha    = cosf(alpha);
+        cosAlpha       = cosf(alpha);
     }
 
     for (int i = 0; i < segment->noSpeakers; ++i) {

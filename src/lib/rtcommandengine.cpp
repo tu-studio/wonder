@@ -35,7 +35,9 @@ RTCommandEngine::RTCommandEngine() : commandQueue(), freeQueue(), accumulatedCom
 }
 
 RTCommandEngine::~RTCommandEngine() {
-    if (commandsToBeFreed) { delete commandsToBeFreed; }
+    if (commandsToBeFreed) {
+        delete commandsToBeFreed;
+    }
 }
 
 void RTCommandEngine::put(Command* cmd) {
@@ -51,9 +53,8 @@ void RTCommandEngine::mergeIncomingCommands() {
         // would compare the Command pointers, i.e. memory addresses. merge() is stable,
         // so commands with equal timestamps stay in arrival order.
         accumulatedCommands.merge(*queuedCommandList,
-                                  [](const Command* a, const Command* b) {
-                                      return a->getTimeStamp() < b->getTimeStamp();
-                                  });
+                                  [](const Command* a, const Command* b)
+                                  { return a->getTimeStamp() < b->getTimeStamp(); });
 
         if (commandsToBeFreed == nullptr) {
             commandsToBeFreed = queuedCommandList;

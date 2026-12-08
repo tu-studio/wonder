@@ -47,8 +47,9 @@
 
 TwonderConfig* twonderConf = nullptr;
 
-#define INIT_FROM_ENV(target_var, env_var, default_val) target_var = std::getenv(env_var);\
-        if(target_var == nullptr) target_var = default_val;
+#define INIT_FROM_ENV(target_var, env_var, default_val) \
+    target_var = std::getenv(env_var);                  \
+    if (target_var == nullptr) target_var = default_val;
 
 TwonderConfig::TwonderConfig(int argc, char* argv[]) {
     verbose = false;
@@ -69,17 +70,16 @@ TwonderConfig::TwonderConfig(int argc, char* argv[]) {
     INIT_FROM_ENV(multicastGroup, "MULTICAST_GROUP", nullptr);
 
     INIT_FROM_ENV(cwonderPort, "CWONDER_PORT", "58100");
-    INIT_FROM_ENV(listeningPort, "LISTEN_PORT", nullptr) ;
+    INIT_FROM_ENV(listeningPort, "LISTEN_PORT", nullptr);
 
-    sampleRate   = 44100;  // In Hz
-    soundSpeed   = 340.0;  // In meters per second
+    sampleRate = 44100;  // In Hz
+    soundSpeed = 340.0;  // In meters per second
 
-    negDelayInit = 20.0;   // In meters (for focused sources)
+    negDelayInit       = 20.0;  // In meters (for focused sources)
     auto neg_delay_env = std::getenv("NEG_DELAY");
-    if (neg_delay_env != nullptr){
+    if (neg_delay_env != nullptr) {
         negDelayInit = std::stof(neg_delay_env);
     }
-
 
     ioMode = IOM_NORMAL;
 
@@ -211,8 +211,9 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
                 "\ntwonder's commandline arguments:\n"
                 "--configfile,    -c (path to twonder's config file)\n"
                 "--speakerfile,   -s (path to twonder's speaker file)\n"
-                "--dtddir,        -d (directory containing the .dtd files, default "
-                DATA_DIR "/dtd)\n"
+                "--dtddir,        -d (directory containing the .dtd files, "
+                "default " DATA_DIR
+                "/dtd)\n"
                 "--jackname,      -j (name with which twonder registers with jack)\n"
                 "--name,          -n (name with which twonder registers with cwonder)\n"
                 "--listeningport, -o (port where twonder listens, default is 58200)\n"
