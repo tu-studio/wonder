@@ -28,12 +28,15 @@
 
 #pragma once
 
-#include <libxml++/libxml++.h>
-
 #include <string>
 #include <vector>
 
 #include "vector3d.h"
+
+namespace xmlpp
+{
+class Node;
+}
 
 // A segment of speakers
 class Segment

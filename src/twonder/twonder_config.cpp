@@ -29,7 +29,11 @@
 #include "twonder_config.h"
 
 #include <getopt.h>
-#include <libxml++/libxml++.h>
+#include <libxml++/document.h>
+#include <libxml++/exceptions/validity_error.h>
+#include <libxml++/nodes/element.h>
+#include <libxml++/parsers/domparser.h>
+#include <libxml++/validators/dtdvalidator.h>
 
 #include <cstdio>
 #include <cstdlib>

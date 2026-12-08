@@ -19,7 +19,7 @@ if(NOT WONDER_VERSION)
 endif()
 message(STATUS "Building TWonder version ${WONDER_VERSION}")
 
-pkg_check_modules(XMLXX REQUIRED IMPORTED_TARGET libxml++-3.0)
+pkg_check_modules(XMLXX REQUIRED IMPORTED_TARGET libxml++-2.6)
 pkg_check_modules(JACK REQUIRED IMPORTED_TARGET jack)
 pkg_check_modules(LIBLO REQUIRED IMPORTED_TARGET liblo)
 if(WONDER_SYSTEMD)
