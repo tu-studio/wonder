@@ -11,6 +11,7 @@ do
     args=(
         -c /usr/local/etc/wonder/twonder/twonder_config.xml
         -s $file
+        -r /usr/local/etc/wonder/room.yml
         -i "$CWONDER_IP"
         -j "twonder$i"
         -o "$((58200 + $i))"

@@ -49,8 +49,12 @@ public:
 
     int readConfig();
 
+    // read the YAML room configuration file, throws std::runtime_error on failure
+    void readRoomConfig();
+
     std::string twonderConfigfile;
     std::string speakersConfigfile;
+    std::string roomConfigfile;
     std::string dtdDir;  // directory containing the .dtd files
 
     const char* jackName;
