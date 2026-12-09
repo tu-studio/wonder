@@ -3,6 +3,21 @@ project(twonder LANGUAGES CXX)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Homebrew's llvm formula suggests LDFLAGS that link against its own libc++/libunwind.
+# The Homebrew libraries used here (yaml-cpp, libxml++, ...) are built against the
+# system libc++, and mixing both runtimes breaks exception handling (exceptions thrown
+# by yaml-cpp become uncaught). Strip those flags, keep everything else from LDFLAGS.
+if(APPLE)
+  string(REGEX REPLACE "-L[^ ]*/(opt|Cellar)/llvm[^ ]*|-lunwind" ""
+    _wonder_ldflags "${CMAKE_EXE_LINKER_FLAGS}")
+  string(REGEX REPLACE " +" " " _wonder_ldflags "${_wonder_ldflags}")
+  string(STRIP "${_wonder_ldflags}" _wonder_ldflags)
+  if(NOT _wonder_ldflags STREQUAL CMAKE_EXE_LINKER_FLAGS)
+    message(STATUS "Ignoring Homebrew LLVM libc++/libunwind flags from LDFLAGS")
+    set(CMAKE_EXE_LINKER_FLAGS "${_wonder_ldflags}")
+  endif()
+endif()
+
 include(GNUInstallDirs)
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
