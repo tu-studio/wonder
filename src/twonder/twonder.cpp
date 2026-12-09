@@ -29,22 +29,24 @@
 #include <jack/jack.h>
 
 #include <chrono>
-#include <cmath>
 #include <csignal>
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
 #include <string>
 #include <thread>
+#include <vector>
+
+#include "speakersegment.h"
 
 #ifdef WONDER_SYSTEMD
 #include <systemd/sd-daemon.h>
 #endif
 
+#include "speaker.h"
 #include "oscin.h"
 #include "rtcommandengine.h"
 #include "source.h"
-#include "speaker.h"
 #include "timestamp.h"
 #include "twonder_config.h"
 #include "wonder_path.h"
@@ -54,7 +56,7 @@ jack_client_t* jackClient;
 jack_port_t** jackInputs;
 jack_port_t** jackOutputs;
 
-SpkArray* speakers;
+std::vector<Speaker> speakers;
 SourceArray* sources;
 OSCServer* oscServer;
 RTCommandEngine* realtimeCommandEngine;
@@ -75,11 +77,6 @@ void exitCleanupFunction() {
     if(twonderConf) {
         delete twonderConf;
         twonderConf = nullptr;
-    }
-
-    if(speakers) {
-        delete speakers;
-        speakers = nullptr;
     }
 
     if(sources) {
@@ -116,7 +113,7 @@ int process(jack_nframes_t nframes, void* arg) {
     }
 
     // get the output buffers of the soundcard and mute them first
-    for(unsigned int i = 0; i < speakers->size(); ++i) {
+    for(unsigned int i = 0; i < speakers.size(); ++i) {
         float* output =
             static_cast<float*>(jack_port_get_buffer(jackOutputs[i], nframes));
         std::memset(output, 0, nframes * sizeof(jack_default_audio_sample_t));
@@ -124,9 +121,9 @@ int process(jack_nframes_t nframes, void* arg) {
         // calculate the delay coefficients for every source-to-speaker-to-listener
         // combination
         for(int j = 0; j < twonderConf->noSources; ++j) {
-            DelayCoeff c = (*sources)[j]->source->getDelayCoeff(*((*speakers)[i]));
+            DelayCoeff c = (*sources)[j]->source->getDelayCoeff(speakers[i]);
             DelayCoeff c2 =
-                (*sources)[j]->source->getTargetDelayCoeff(*((*speakers)[i]), nframes);
+                (*sources)[j]->source->getTargetDelayCoeff(speakers[i], nframes);
 
             // mute a source if it is not active
             if(!(*sources)[j]->active) {
@@ -216,7 +213,7 @@ bool initialize_jack() {
         jackInputs = static_cast<jack_port_t**>(
             std::calloc(twonderConf->noSources, sizeof(jack_port_t*)));
         jackOutputs = static_cast<jack_port_t**>(
-            std::calloc(speakers->size(), sizeof(jack_port_t*)));
+            std::calloc(speakers.size(), sizeof(jack_port_t*)));
     }
 
     // 5. Name the input ports of the JACK client (sources).
@@ -242,7 +239,7 @@ bool initialize_jack() {
     if(running) {
         std::string port_name;
 
-        for(int i = 0; i < static_cast<int>(speakers->size()); ++i) {
+        for(int i = 0; i < static_cast<int>(speakers.size()); ++i) {
             port_name = "speaker";
             port_name.append(std::to_string(i + 1));
             jackOutputs[i] =
@@ -787,7 +784,8 @@ int main(int argc, char* argv[]) {
                       << std::endl;
         }
 
-        speakers = new SpkArray(twonderConf->speakersConfigfile, twonderConf->dtdDir);
+        SegmentArray segArr{twonderConf->speakersConfigfile, twonderConf->dtdDir};
+        speakers = speakersFromSegmentArray(segArr);
     } catch(std::exception& e) {
         std::cerr << "could not read speaker configuration file "
                   << twonderConf->speakersConfigfile << ", exiting now... " << std::endl;

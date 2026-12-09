@@ -29,45 +29,19 @@
 #include "speaker.h"
 
 #include <cmath>
+#include <vector>
 
-Speaker::Speaker(float x, float y, float z, float normalx, float normaly, float normalz,
-                 float cosAlpha) {
-    pos3D[0] = x;
-    pos3D[1] = y;
-    pos3D[2] = z;
+namespace {  // internal linkage
 
-    normal3D[0] = normalx;
-    normal3D[1] = normaly;
-    normal3D[2] = normalz;
-
-    this->cosAlpha = cosAlpha;
-}
-
-SpkArray::SpkArray(std::string filename, std::string dtdDir) {
-    SegmentArray segarr(filename, dtdDir);
-
-    std::vector<Segment*>::iterator segiter;
-
-    for(segiter = segarr.segments.begin(); segiter != segarr.segments.end(); ++segiter) {
-        addSpeakers(*segiter);
-    }
-}
-
-SpkArray::~SpkArray() {
-    while(!empty()) {
-        delete back();
-        pop_back();
-    }
-}
-
-void SpkArray::addSpeakers(Segment* segment) {
+std::vector<Speaker> speakersFromSegment(const Segment& segment) {
+    std::vector<Speaker> speakers;
+    speakers.reserve(segment.noSpeakers);
     float cosAlpha           = 1.0;
-    Vector3D speakerPosition = segment->start;
+    Vector3D speakerPosition = segment.start;
     Vector3D speakerSpacing(0.0, 0.0, 0.0);
 
-    if(segment->noSpeakers > 1) {
-        speakerSpacing =
-            (segment->end - segment->start) * (1.0 / (segment->noSpeakers - 1));
+    if(segment.noSpeakers > 1) {
+        speakerSpacing = (segment.end - segment.start) * (1.0 / (segment.noSpeakers - 1));
 
         // Calculate energy compensation for elevations of speakers (i.e.
         // speakerSpacing[2] != 0)
@@ -76,11 +50,20 @@ void SpkArray::addSpeakers(Segment* segment) {
         cosAlpha       = cosf(alpha);
     }
 
-    for(int i = 0; i < segment->noSpeakers; ++i) {
-        Speaker* spk = new Speaker(speakerPosition[0], speakerPosition[1],
-                                   speakerPosition[2], segment->normal[0],
-                                   segment->normal[1], segment->normal[2], cosAlpha);
-        push_back(spk);
+    for(int i = 0; i < segment.noSpeakers; ++i) {
+        speakers.emplace_back(speakerPosition, segment.normal, cosAlpha);
         speakerPosition += speakerSpacing;
     }
+    return speakers;
+}
+
+}  // namespace
+
+std::vector<Speaker> speakersFromSegmentArray(const SegmentArray& segArr) {
+    std::vector<Speaker> speakers;
+    for(const Segment* seg : segArr.segments) {
+        auto segSpeakers = speakersFromSegment(*seg);
+        speakers.insert(speakers.end(), segSpeakers.begin(), segSpeakers.end());
+    }
+    return speakers;
 }

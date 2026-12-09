@@ -28,7 +28,6 @@
 
 #pragma once
 
-#include <string>
 #include <vector>
 
 #include "speakersegment.h"
@@ -36,8 +35,9 @@
 
 class Speaker {
 public:
-    Speaker(float x, float y, float z, float normalx, float normaly, float normalz,
-            float cosAlpha);
+    Speaker(const Vector3D& pos, const Vector3D& normal, float cosA)
+        : pos3D{pos}, normal3D{normal}, cosAlpha{cosA} {
+    }
 
     const Vector3D& get3DPos() const {
         return pos3D;
@@ -57,12 +57,4 @@ private:
     float cosAlpha;
 };
 
-class SpkArray : public std::vector<Speaker*> {
-public:
-    SpkArray(std::string filename, std::string dtdDir);
-
-    ~SpkArray();
-
-private:
-    void addSpeakers(Segment* segment);
-};
+std::vector<Speaker> speakersFromSegmentArray(const SegmentArray& segArr);
