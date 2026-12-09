@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!DOCTYPE speakerarray SYSTEM "twonder_speakerarray.dtd">
+
+<speakerarray>
+  <segment id="98" numspeak="8" winwidth="0" startx="12.9046" starty="5.977810000000001" startz="2.115791" endx="12.9046" endy="5.272810000000001" endz="2.115746" normalx="-1.0" normaly="0.0" normalz="0.000000" />
+  <segment id="99" numspeak="8" winwidth="0" startx="12.9046" starty="5.169123" startz="2.115739" endx="12.9046" endy="4.464123000000001" endz="2.115693" normalx="-1.0" normaly="0.0" normalz="0.000000" />
+</speakerarray>

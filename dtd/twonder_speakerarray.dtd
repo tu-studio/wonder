@@ -28,7 +28,7 @@
      *                                                                                   *
      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */ -->
 
-<!ELEMENT speakerarray (segment+) >
+<!ELEMENT speakerarray (segment*) >
 
 <!ELEMENT segment EMPTY>
 <!ATTLIST segment
