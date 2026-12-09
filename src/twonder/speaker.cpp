@@ -59,10 +59,10 @@ std::vector<Speaker> speakersFromSegment(const Segment& segment) {
 
 }  // namespace
 
-std::vector<Speaker> speakersFromSegmentArray(const SegmentArray& segArr) {
+std::vector<Speaker> speakersFromSegments(const std::vector<Segment>& segments) {
     std::vector<Speaker> speakers;
-    for(const Segment* seg : segArr.segments) {
-        auto segSpeakers = speakersFromSegment(*seg);
+    for(const auto& seg : segments) {
+        auto segSpeakers = speakersFromSegment(seg);
         speakers.insert(speakers.end(), segSpeakers.begin(), segSpeakers.end());
     }
     return speakers;

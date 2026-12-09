@@ -48,15 +48,4 @@ public:
     Vector3D normal;
 };
 
-// Array of speaker segments
-class SegmentArray {
-public:
-    // dtdDir: directory containing twonder_speakerarray.dtd
-    SegmentArray(std::string fileName, std::string dtdDir);
-    ~SegmentArray();
-
-    std::vector<Segment*> segments;
-
-private:
-    int readFromFile(std::string fileName, std::string dtdDir);
-};
+std::vector<Segment> readSegments(const std::string& fileName, const std::string& dtdDir);

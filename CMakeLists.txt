@@ -59,7 +59,6 @@ add_executable(twonder
   src/lib/jackringbuffer.cpp
   src/lib/oscin.cpp
   src/lib/rtcommandengine.cpp
-  src/lib/speakersegment.cpp
   src/lib/timestamp.cpp
   src/lib/wonder_path.cpp
   src/twonder/angle.cpp
@@ -67,8 +66,10 @@ add_executable(twonder
   src/twonder/delayline.cpp
   src/twonder/source.cpp
   src/twonder/speaker.cpp
+  src/twonder/speakersegment.cpp
   src/twonder/twonder.cpp
-  src/twonder/twonder_config.cpp)
+  src/twonder/twonder_config.cpp
+  )
 target_include_directories(twonder PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src/include"
   "${CMAKE_CURRENT_BINARY_DIR}/generated")

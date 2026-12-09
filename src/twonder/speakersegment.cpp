@@ -29,14 +29,13 @@
 #include "speakersegment.h"
 
 #include <libxml++/document.h>
-#include <libxml++/exceptions/validity_error.h>
 #include <libxml++/nodes/element.h>
 #include <libxml++/parsers/domparser.h>
 #include <libxml++/validators/dtdvalidator.h>
 
-#include <exception>
 #include <fstream>
 #include <sstream>
+#include <stdexcept>
 
 #include "wonder_path.h"
 
@@ -71,60 +70,32 @@ Segment::Segment(xmlpp::Node* node) : noSpeakers(0) {
     }
 }
 
-SegmentArray::SegmentArray(std::string fileName, std::string dtdDir) {
-    if(readFromFile(fileName, dtdDir) != 0) {
-        throw std::exception();
+std::vector<Segment> readSegments(const std::string& fileName,
+                                  const std::string& dtdDir) {
+    if(!std::ifstream(fileName)) {
+        throw std::runtime_error("speaker file " + fileName
+                                 + " does not exist or cannot be read");
     }
-}
-
-SegmentArray::~SegmentArray() {
-    for(Segment* segment : segments) {
-        delete segment;
-    }
-}
-
-int SegmentArray::readFromFile(std::string fileName, std::string dtdDir) {
-    // check if the file exist
-    std::ifstream fin(fileName.c_str(), std::ios_base::in);
-
-    if(!fin.is_open()) {
-        return 1;  // file does not exist
+    const std::string dtdPath = join(dtdDir, "twonder_speakerarray.dtd");
+    if(!std::ifstream(dtdPath)) {
+        throw std::runtime_error("dtd file " + dtdPath
+                                 + " does not exist or cannot be read");
     }
 
-    fin.close();
+    xmlpp::DomParser parser;
+    parser.set_substitute_entities();
+    parser.parse_file(fileName);  // throws on malformed XML
 
-    try {
-        xmlpp::DomParser parser;
-        parser.set_substitute_entities();
-        parser.parse_file(fileName);
+    xmlpp::DtdValidator validator(dtdPath);
+    validator.validate(parser.get_document());  // throws xmlpp::validity_error
 
-        if(parser) {
-            xmlpp::Node* root = parser.get_document()->get_root_node();
-
-            if(root) {
-                // validate the current dom representation, but first find the dtd
-                std::string dtdPath = join(dtdDir, "twonder_speakerarray.dtd");
-                fin.open(dtdPath.c_str(), std::ios_base::in);
-
-                if(!fin.is_open()) {
-                    return 2;  // dtd file does not exist
-                }
-
-                try {
-                    xmlpp::DtdValidator validator(dtdPath.c_str());
-                    validator.validate(parser.get_document());
-                } catch(const xmlpp::validity_error& ex) {
-                    return 3;  // dtd error
-                }
-
-                for(auto& node : root->find("/speakerarray/segment")) {
-                    segments.push_back(new Segment(node));
-                }
-            }
-        }
-    } catch(const std::exception& ex) {
-        return 4;  // xml error
+    std::vector<Segment> segments;
+    for(xmlpp::Node* node :
+        parser.get_document()->get_root_node()->find("/speakerarray/segment")) {
+        segments.emplace_back(node);
     }
-
-    return 0;
+    if(segments.empty()) {
+        throw std::runtime_error("speaker file " + fileName + " contains no segments");
+    }
+    return segments;
 }

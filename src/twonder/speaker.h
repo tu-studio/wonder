@@ -57,4 +57,4 @@ private:
     float cosAlpha;
 };
 
-std::vector<Speaker> speakersFromSegmentArray(const SegmentArray& segArr);
+std::vector<Speaker> speakersFromSegments(const std::vector<Segment>& segments);

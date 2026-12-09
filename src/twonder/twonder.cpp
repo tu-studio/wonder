@@ -43,10 +43,10 @@
 #include <systemd/sd-daemon.h>
 #endif
 
-#include "speaker.h"
 #include "oscin.h"
 #include "rtcommandengine.h"
 #include "source.h"
+#include "speaker.h"
 #include "timestamp.h"
 #include "twonder_config.h"
 #include "wonder_path.h"
@@ -784,11 +784,13 @@ int main(int argc, char* argv[]) {
                       << std::endl;
         }
 
-        SegmentArray segArr{twonderConf->speakersConfigfile, twonderConf->dtdDir};
-        speakers = speakersFromSegmentArray(segArr);
-    } catch(std::exception& e) {
+        std::vector segments =
+            readSegments(twonderConf->speakersConfigfile, twonderConf->dtdDir);
+        speakers = speakersFromSegments(segments);
+    } catch(const std::exception& e) {
         std::cerr << "could not read speaker configuration file "
-                  << twonderConf->speakersConfigfile << ", exiting now... " << std::endl;
+                  << twonderConf->speakersConfigfile << ": " << e.what()
+                  << "\nexiting now... " << std::endl;
         std::exit(EXIT_FAILURE);
     }
 
