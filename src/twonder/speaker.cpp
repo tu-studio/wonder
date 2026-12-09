@@ -48,13 +48,13 @@ SpkArray::SpkArray(std::string filename, std::string dtdDir) {
 
     std::vector<Segment*>::iterator segiter;
 
-    for (segiter = segarr.segments.begin(); segiter != segarr.segments.end(); ++segiter) {
+    for(segiter = segarr.segments.begin(); segiter != segarr.segments.end(); ++segiter) {
         addSpeakers(*segiter);
     }
 }
 
 SpkArray::~SpkArray() {
-    while (!empty()) {
+    while(!empty()) {
         delete back();
         pop_back();
     }
@@ -65,7 +65,7 @@ void SpkArray::addSpeakers(Segment* segment) {
     Vector3D speakerPosition = segment->start;
     Vector3D speakerSpacing(0.0, 0.0, 0.0);
 
-    if (segment->noSpeakers > 1) {
+    if(segment->noSpeakers > 1) {
         speakerSpacing =
             (segment->end - segment->start) * (1.0 / (segment->noSpeakers - 1));
 
@@ -76,7 +76,7 @@ void SpkArray::addSpeakers(Segment* segment) {
         cosAlpha       = cosf(alpha);
     }
 
-    for (int i = 0; i < segment->noSpeakers; ++i) {
+    for(int i = 0; i < segment->noSpeakers; ++i) {
         Speaker* spk = new Speaker(speakerPosition[0], speakerPosition[1],
                                    speakerPosition[2], segment->normal[0],
                                    segment->normal[1], segment->normal[2], cosAlpha);

@@ -41,30 +41,30 @@
 #include "wonder_path.h"
 
 Segment::Segment(xmlpp::Node* node) : noSpeakers(0) {
-    if (const xmlpp::Element* nodeElement = dynamic_cast<const xmlpp::Element*>(node)) {
-        for (auto const& attribute : nodeElement->get_attributes()) {
+    if(const xmlpp::Element* nodeElement = dynamic_cast<const xmlpp::Element*>(node)) {
+        for(auto const& attribute : nodeElement->get_attributes()) {
             Glib::ustring name = attribute->get_name();
             std::istringstream is(attribute->get_value());
 
-            if (name == "numspeak") {
+            if(name == "numspeak") {
                 is >> noSpeakers;
-            } else if (name == "startx") {
+            } else if(name == "startx") {
                 is >> start[0];
-            } else if (name == "starty") {
+            } else if(name == "starty") {
                 is >> start[1];
-            } else if (name == "startz") {
+            } else if(name == "startz") {
                 is >> start[2];
-            } else if (name == "endx") {
+            } else if(name == "endx") {
                 is >> end[0];
-            } else if (name == "endy") {
+            } else if(name == "endy") {
                 is >> end[1];
-            } else if (name == "endz") {
+            } else if(name == "endz") {
                 is >> end[2];
-            } else if (name == "normalx") {
+            } else if(name == "normalx") {
                 is >> normal[0];
-            } else if (name == "normaly") {
+            } else if(name == "normaly") {
                 is >> normal[1];
-            } else if (name == "normalz") {
+            } else if(name == "normalz") {
                 is >> normal[2];
             }
         }
@@ -72,13 +72,13 @@ Segment::Segment(xmlpp::Node* node) : noSpeakers(0) {
 }
 
 SegmentArray::SegmentArray(std::string fileName, std::string dtdDir) {
-    if (readFromFile(fileName, dtdDir) != 0) {
+    if(readFromFile(fileName, dtdDir) != 0) {
         throw std::exception();
     }
 }
 
 SegmentArray::~SegmentArray() {
-    for (Segment* segment : segments) {
+    for(Segment* segment : segments) {
         delete segment;
     }
 }
@@ -87,7 +87,7 @@ int SegmentArray::readFromFile(std::string fileName, std::string dtdDir) {
     // check if the file exist
     std::ifstream fin(fileName.c_str(), std::ios_base::in);
 
-    if (!fin.is_open()) {
+    if(!fin.is_open()) {
         return 1;  // file does not exist
     }
 
@@ -98,31 +98,31 @@ int SegmentArray::readFromFile(std::string fileName, std::string dtdDir) {
         parser.set_substitute_entities();
         parser.parse_file(fileName);
 
-        if (parser) {
+        if(parser) {
             xmlpp::Node* root = parser.get_document()->get_root_node();
 
-            if (root) {
+            if(root) {
                 // validate the current dom representation, but first find the dtd
                 std::string dtdPath = join(dtdDir, "twonder_speakerarray.dtd");
                 fin.open(dtdPath.c_str(), std::ios_base::in);
 
-                if (!fin.is_open()) {
+                if(!fin.is_open()) {
                     return 2;  // dtd file does not exist
                 }
 
                 try {
                     xmlpp::DtdValidator validator(dtdPath.c_str());
                     validator.validate(parser.get_document());
-                } catch (const xmlpp::validity_error& ex) {
+                } catch(const xmlpp::validity_error& ex) {
                     return 3;  // dtd error
                 }
 
-                for (auto& node : root->find("/speakerarray/segment")) {
+                for(auto& node : root->find("/speakerarray/segment")) {
                     segments.push_back(new Segment(node));
                 }
             }
         }
-    } catch (const std::exception& ex) {
+    } catch(const std::exception& ex) {
         return 4;  // xml error
     }
 

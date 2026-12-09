@@ -49,7 +49,7 @@ TwonderConfig* twonderConf = nullptr;
 
 #define INIT_FROM_ENV(target_var, env_var, default_val) \
     target_var = std::getenv(env_var);                  \
-    if (target_var == nullptr) target_var = default_val;
+    if(target_var == nullptr) target_var = default_val;
 
 TwonderConfig::TwonderConfig(int argc, char* argv[]) {
     verbose = false;
@@ -77,7 +77,7 @@ TwonderConfig::TwonderConfig(int argc, char* argv[]) {
 
     negDelayInit       = 20.0;  // In meters (for focused sources)
     auto neg_delay_env = std::getenv("NEG_DELAY");
-    if (neg_delay_env != nullptr) {
+    if(neg_delay_env != nullptr) {
         negDelayInit = std::stof(neg_delay_env);
     }
 
@@ -95,7 +95,7 @@ TwonderConfig::TwonderConfig(int argc, char* argv[]) {
 }
 
 TwonderConfig::~TwonderConfig() {
-    if (cwonderAddr) {
+    if(cwonderAddr) {
         lo_address_free(cwonderAddr);
         cwonderAddr = nullptr;
     }
@@ -104,7 +104,7 @@ TwonderConfig::~TwonderConfig() {
 void TwonderConfig::parseArgs(int argc, char* argv[]) {
     int c;
 
-    while (true) {
+    while(true) {
         int option_index                    = 0;
         static struct option long_options[] = {
             {"configfile", required_argument, nullptr, 'c'},
@@ -129,11 +129,11 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
         c = getopt_long(argc, argv, "c:s:d:j:n:o:g:t:i:p:m:vh", long_options,
                         &option_index);
 
-        if (c == -1) {
+        if(c == -1) {
             break;
         }
 
-        switch (c) {
+        switch(c) {
         case 'c':
             twonderConfigfile = optarg;
             break;
@@ -177,7 +177,7 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
         case 'm': {
             float temp = atof(optarg);
 
-            if (temp >= 0.0 && temp <= 1.0) {
+            if(temp >= 0.0 && temp <= 1.0) {
                 planeComp = temp;
             } else {
                 std::cerr
@@ -240,10 +240,10 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
         }
     }
 
-    if (optind < argc) {
+    if(optind < argc) {
         printf("non-option ARGV-elements: ");
 
-        while (optind < argc) {
+        while(optind < argc) {
             printf("%s ", argv[optind++]);
         }
 
@@ -257,7 +257,7 @@ int TwonderConfig::readConfig() {
     // check if file exist
     std::ifstream fin(twonderConfigfile.c_str(), std::ios_base::in);
 
-    if (!fin.is_open()) {
+    if(!fin.is_open()) {
         return 1;  // file does not exist
     }
 
@@ -269,15 +269,15 @@ int TwonderConfig::readConfig() {
         parser.set_substitute_entities();
         parser.parse_file(twonderConfigfile);
 
-        if (parser) {
+        if(parser) {
             xmlpp::Node* root = parser.get_document()->get_root_node();
 
-            if (root) {
+            if(root) {
                 // validate the current dom representation but first find the dtd
                 const std::string dtdPath = join(dtdDir, "twonder_config.dtd");
                 fin.open(dtdPath, std::ios_base::in);
 
-                if (!fin.is_open()) {
+                if(!fin.is_open()) {
                     return 2;  // dtd file does not exist
                 }
 
@@ -286,7 +286,7 @@ int TwonderConfig::readConfig() {
                     validator.validate(parser.get_document());
                     //// std::cout << "[V-wonderconfig] Validation successfull" <<
                     /// std::endl << std::endl;
-                } catch (const xmlpp::validity_error& ex) {
+                } catch(const xmlpp::validity_error& ex) {
                     //// std::cout << "[V-wonderconfig] Error validating the document"<<
                     /// std::endl / << ex.what() << std::endl << std::endl;
                     return 3;  /// dtd error
@@ -296,7 +296,7 @@ int TwonderConfig::readConfig() {
                 getSpeakers(root);
             }
         }
-    } catch (const std::exception& ex) {
+    } catch(const std::exception& ex) {
         //// cout << "Exception caught: " << ex.what() << endl;
         return 4;  // xml error
     }
@@ -307,17 +307,17 @@ int TwonderConfig::readConfig() {
 void TwonderConfig::getFocus(xmlpp::Node* node) {
     auto nset = node->find("/twonder_config/focus");
 
-    if (nset.size() > 0) {
-        if (const xmlpp::Element* nodeElement =
-                dynamic_cast<const xmlpp::Element*>(*nset.begin())) {
-            for (auto const& attribute : nodeElement->get_attributes()) {
+    if(nset.size() > 0) {
+        if(const xmlpp::Element* nodeElement =
+               dynamic_cast<const xmlpp::Element*>(*nset.begin())) {
+            for(auto const& attribute : nodeElement->get_attributes()) {
                 Glib::ustring nodeName = attribute->get_name();
 
                 std::stringstream ss(attribute->get_value());
 
-                if (nodeName == "limit") {
+                if(nodeName == "limit") {
                     ss >> focusLimit;
-                } else if (nodeName == "margin") {
+                } else if(nodeName == "margin") {
                     ss >> focusMargin;
                 }
             }
@@ -328,17 +328,17 @@ void TwonderConfig::getFocus(xmlpp::Node* node) {
 void TwonderConfig::getSpeakers(xmlpp::Node* node) {
     auto nset = node->find("/twonder_config/speakers");
 
-    if (nset.size() > 0) {
-        if (const xmlpp::Element* nodeElement =
-                dynamic_cast<const xmlpp::Element*>(*nset.begin())) {
-            for (auto const& attribute : nodeElement->get_attributes()) {
+    if(nset.size() > 0) {
+        if(const xmlpp::Element* nodeElement =
+               dynamic_cast<const xmlpp::Element*>(*nset.begin())) {
+            for(auto const& attribute : nodeElement->get_attributes()) {
                 Glib::ustring nodeName = attribute->get_name();
 
                 std::stringstream ss(attribute->get_value());
 
-                if (nodeName == "reference") {
+                if(nodeName == "reference") {
                     ss >> reference;
-                } else if (nodeName == "distance") {
+                } else if(nodeName == "distance") {
                     ss >> speakerDistance;
                 }
             }

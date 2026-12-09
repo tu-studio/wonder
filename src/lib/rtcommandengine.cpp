@@ -35,7 +35,7 @@ RTCommandEngine::RTCommandEngine() : commandQueue(), freeQueue(), accumulatedCom
 }
 
 RTCommandEngine::~RTCommandEngine() {
-    if (commandsToBeFreed) {
+    if(commandsToBeFreed) {
         delete commandsToBeFreed;
     }
 }
@@ -48,7 +48,7 @@ void RTCommandEngine::put(Command* cmd) {
 void RTCommandEngine::mergeIncomingCommands() {
     CommandList* queuedCommandList;
 
-    while ((queuedCommandList = commandQueue.get()) != nullptr) {
+    while((queuedCommandList = commandQueue.get()) != nullptr) {
         // Keep accumulatedCommands sorted by timestamp. merge() without a comparator
         // would compare the Command pointers, i.e. memory addresses. merge() is stable,
         // so commands with equal timestamps stay in arrival order.
@@ -57,10 +57,10 @@ void RTCommandEngine::mergeIncomingCommands() {
                                       return a->getTimeStamp() < b->getTimeStamp();
                                   });
 
-        if (commandsToBeFreed == nullptr) {
+        if(commandsToBeFreed == nullptr) {
             commandsToBeFreed = queuedCommandList;
         } else {
-            if (commandsToBeFreed->empty()) {
+            if(commandsToBeFreed->empty()) {
                 freeQueue.put(queuedCommandList);
             } else {
                 freeQueue.put(commandsToBeFreed);
@@ -71,14 +71,14 @@ void RTCommandEngine::mergeIncomingCommands() {
 }
 
 CommandList* RTCommandEngine::getDueCommands(TimeStamp timeStamp) {
-    if ((!accumulatedCommands.empty()) && (commandsToBeFreed != nullptr)) {
+    if((!accumulatedCommands.empty()) && (commandsToBeFreed != nullptr)) {
         CommandList::iterator it = accumulatedCommands.begin();
 
-        while (it != accumulatedCommands.end() && ((*it)->getTimeStamp() < timeStamp)) {
+        while(it != accumulatedCommands.end() && ((*it)->getTimeStamp() < timeStamp)) {
             ++it;
         }
 
-        if (it != accumulatedCommands.begin()) {
+        if(it != accumulatedCommands.begin()) {
             returnValueList.splice(returnValueList.end(), accumulatedCommands,
                                    accumulatedCommands.begin(), it);
             return &returnValueList;
@@ -104,7 +104,7 @@ void RTCommandEngine::evaluateCommands(TimeStamp timeStamp) {
 
     CommandList* commandList = getDueCommands(timeStamp);
 
-    if (commandList) {
+    if(commandList) {
         // commandList is in timestamp order, ties in arrival order (the jack ringbuffer
         // is FIFO), so the newest of several same-time commands is executed last.
         std::for_each(commandList->begin(), commandList->end(), processCommand);

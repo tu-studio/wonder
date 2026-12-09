@@ -66,28 +66,28 @@ void exitCleanupFunction() {
     std::free(jackInputs);
     std::free(jackOutputs);
 
-    if (oscServer) {
+    if(oscServer) {
         oscServer->stop();
         delete oscServer;
         oscServer = nullptr;
     }
 
-    if (twonderConf) {
+    if(twonderConf) {
         delete twonderConf;
         twonderConf = nullptr;
     }
 
-    if (speakers) {
+    if(speakers) {
         delete speakers;
         speakers = nullptr;
     }
 
-    if (sources) {
+    if(sources) {
         delete sources;
         sources = nullptr;
     }
 
-    if (realtimeCommandEngine) {
+    if(realtimeCommandEngine) {
         delete realtimeCommandEngine;
         realtimeCommandEngine = nullptr;
     }
@@ -110,32 +110,32 @@ int process(jack_nframes_t nframes, void* arg) {
 
     // get the input buffers from the soundcard and put each of them into the delayline of
     // a source
-    for (int i = 0; i < twonderConf->noSources; ++i) {
+    for(int i = 0; i < twonderConf->noSources; ++i) {
         float* input = static_cast<float*>(jack_port_get_buffer(jackInputs[i], nframes));
         (*sources)[i]->inputline->put(input, nframes);
     }
 
     // get the output buffers of the soundcard and mute them first
-    for (unsigned int i = 0; i < speakers->size(); ++i) {
+    for(unsigned int i = 0; i < speakers->size(); ++i) {
         float* output =
             static_cast<float*>(jack_port_get_buffer(jackOutputs[i], nframes));
         std::memset(output, 0, nframes * sizeof(jack_default_audio_sample_t));
 
         // calculate the delay coefficients for every source-to-speaker-to-listener
         // combination
-        for (int j = 0; j < twonderConf->noSources; ++j) {
+        for(int j = 0; j < twonderConf->noSources; ++j) {
             DelayCoeff c = (*sources)[j]->source->getDelayCoeff(*((*speakers)[i]));
             DelayCoeff c2 =
                 (*sources)[j]->source->getTargetDelayCoeff(*((*speakers)[i]), nframes);
 
             // mute a source if it is not active
-            if (!(*sources)[j]->active) {
+            if(!(*sources)[j]->active) {
                 c.setFactor(0.0);
                 c2.setFactor(0.0);
             }
 
             // interpolate the delayline with Doppler effect or use a fade-jump
-            if ((*sources)[j]->source->hasDopplerEffect()) {
+            if((*sources)[j]->source->hasDopplerEffect()) {
                 (*sources)[j]->inputline->get(c, c2, output, nframes);
             } else {
                 (*sources)[j]->inputline->getFadej(c, c2, output, nframes);
@@ -144,7 +144,7 @@ int process(jack_nframes_t nframes, void* arg) {
     }
 
     // interpolate all source positions
-    for (int i = 0; i < twonderConf->noSources; i++) {
+    for(int i = 0; i < twonderConf->noSources; i++) {
         (*sources)[i]->source->doInterpolationStep(nframes);
     }
 
@@ -168,32 +168,32 @@ bool initialize_jack() {
     jackClient = jack_client_open(client_name, options, &status);
     running    = true;
 
-    if (jackClient == nullptr) {
+    if(jackClient == nullptr) {
         running = false;
         std::cout
             << "[JACK][ERROR]: Unable to open the JACK client! Failed with status: 0x"
             << std::hex << status << std::dec << '\n';
 
-        if (status & JackServerFailed) {
+        if(status & JackServerFailed) {
             std::cout << "[JACK][ERROR]: Unable to connect to the JACK server!\n";
         }
     }
 
     // 2. Verify the status of the JACK client.
-    if (running) {
+    if(running) {
         // Print the name of the JACK server if it was not the default one from the
         // .jackdrc file.
-        if (status & JackServerStarted) {
+        if(status & JackServerStarted) {
             std::cout << "\n[JACK]: Connection to the default JACK server established!"
                       << std::endl;
         }
 
         // Print the new JACK client name if it was not unique and has been been replaced
         // by the JACK server.
-        if (status & JackNameNotUnique) {
+        if(status & JackNameNotUnique) {
             client_name = jack_get_client_name(jackClient);
 
-            if (client_name == nullptr) {
+            if(client_name == nullptr) {
                 std::cout << "[JACK][WARNING]: JACK client name was not unique and has "
                              "been changed!"
                           << client_name << std::endl;
@@ -206,13 +206,13 @@ bool initialize_jack() {
     }
 
     // 3. Set the callback and shutdown functions to be called by the JACK server.
-    if (running) {
+    if(running) {
         jack_set_process_callback(jackClient, process, nullptr);
         jack_on_shutdown(jackClient, jack_shutdown, nullptr);
     }
 
     // 4. Preallocate memory for JACK ports of Sources (inputs) and Speakers (outputs).
-    if (running) {
+    if(running) {
         jackInputs = static_cast<jack_port_t**>(
             std::calloc(twonderConf->noSources, sizeof(jack_port_t*)));
         jackOutputs = static_cast<jack_port_t**>(
@@ -220,17 +220,17 @@ bool initialize_jack() {
     }
 
     // 5. Name the input ports of the JACK client (sources).
-    if (running) {
+    if(running) {
         std::string port_name;
 
-        for (int i = 0; i < twonderConf->noSources; ++i) {
+        for(int i = 0; i < twonderConf->noSources; ++i) {
             port_name = "input";
             port_name.append(std::to_string(i + 1));
             jackInputs[i] =
                 jack_port_register(jackClient, port_name.data(), JACK_DEFAULT_AUDIO_TYPE,
                                    JackPortIsInput, 0);
 
-            if (jackInputs[i] == nullptr) {
+            if(jackInputs[i] == nullptr) {
                 running = false;
                 std::cerr << "[JACK][ERROR]: Unable to register the input ports "
                              "(sources) of the JACK client!\n";
@@ -239,17 +239,17 @@ bool initialize_jack() {
     }
 
     // 6. Name the output ports of the JACK client (speakers).
-    if (running) {
+    if(running) {
         std::string port_name;
 
-        for (int i = 0; i < static_cast<int>(speakers->size()); ++i) {
+        for(int i = 0; i < static_cast<int>(speakers->size()); ++i) {
             port_name = "speaker";
             port_name.append(std::to_string(i + 1));
             jackOutputs[i] =
                 jack_port_register(jackClient, port_name.data(), JACK_DEFAULT_AUDIO_TYPE,
                                    JackPortIsOutput, 0);
 
-            if (jackOutputs[i] == nullptr) {
+            if(jackOutputs[i] == nullptr) {
                 running = false;
                 std::cerr << "[JACK][ERROR]: Unable to register the output ports "
                              "(speakers) of the JACK client!\n";
@@ -265,8 +265,8 @@ bool initialize_jack() {
 
     // 8. Activate the JACK client - this starts the real-time callback by the JACK server
     // and enables the interconnection of the ports of the JACK client.
-    if (running) {
-        if (jack_activate(jackClient)) {
+    if(running) {
+        if(jack_activate(jackClient)) {
             running = false;
             std::cerr << "[JACK][ERROR]: Unable to activate and start the JACK client!\n";
         }
@@ -274,7 +274,7 @@ bool initialize_jack() {
 
     // 9. Everything is set up correctly, now print a final message with the parameters
     // of the JACK client.
-    if (running) {
+    if(running) {
         std::cout << "\n" << std::endl;
 
         std::chrono::duration<float, std::milli> delay_msec(
@@ -317,12 +317,12 @@ private:
 };
 
 void MoveCommand::execute() {
-    if (sourceId < sources->size()) {
+    if(sourceId < sources->size()) {
         PositionSource* positionSource =
             dynamic_cast<PositionSource*>(sources->at(sourceId)->source);
 
-        if (positionSource) {
-            if (positionSource->getType() == 0) {  // is a plane wave
+        if(positionSource) {
+            if(positionSource->getType() == 0) {  // is a plane wave
                 positionSource->position.setCurrentValue(destination);
             } else {  // is a point source
                 positionSource->position.setTargetValue(destination, duration);
@@ -354,10 +354,10 @@ private:
 };
 
 void AngleCommand::execute() {
-    if (sourceId < sources->size()) {
+    if(sourceId < sources->size()) {
         PlaneWave* planeWave = dynamic_cast<PlaneWave*>(sources->at(sourceId)->source);
 
-        if (planeWave) {
+        if(planeWave) {
             planeWave->angle.setTargetValue(angle * M_PI * 2 / 360.0, duration);
         }
     }
@@ -387,10 +387,10 @@ TypeChangeCommand::TypeChangeCommand(int id, int t, TimeStamp timestamp)
 
     PositionSource* temp = dynamic_cast<PositionSource*>(sources->at(sourceId)->source);
 
-    if (type == 1) {
+    if(type == 1) {
         srcPtr = new PointSource(temp->position.getCurrentValue());
         srcPtr->setDopplerEffect(temp->hasDopplerEffect());
-    } else if (type == 0) {
+    } else if(type == 0) {
         srcPtr = new PlaneWave(temp->position.getCurrentValue(),
                                sources->at(sourceId)->angle * M_PI * 2 / 360.0);
         srcPtr->setDopplerEffect(temp->hasDopplerEffect());
@@ -400,7 +400,7 @@ TypeChangeCommand::TypeChangeCommand(int id, int t, TimeStamp timestamp)
 }
 
 void TypeChangeCommand::execute() {
-    if (sourceId < sources->size()) {
+    if(sourceId < sources->size()) {
         Source* tmp = sources->at(sourceId)->source;
 
         sources->at(sourceId)->source = srcPtr;
@@ -410,7 +410,7 @@ void TypeChangeCommand::execute() {
 }
 
 TypeChangeCommand::~TypeChangeCommand() {
-    if (srcPtr) {
+    if(srcPtr) {
         delete srcPtr;
         srcPtr = nullptr;
     }
@@ -438,7 +438,7 @@ DopplerChangeCommand::DopplerChangeCommand(int id, bool dopplerOn, TimeStamp tim
 }
 
 void DopplerChangeCommand::execute() {
-    if (sourceId < sources->size()) {
+    if(sourceId < sources->size()) {
         sources->at(sourceId)->source->setDopplerEffect(useDoppler);
     }
 }
@@ -453,11 +453,11 @@ void DopplerChangeCommand::execute() {
         void *user_data
 
 int oscSrcPositionHandler(handlerArgs) {
-    if ((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0)) {
+    if((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0)) {
         return -1;
     }
 
-    if (!sources->at(argv[0]->i)->active) {
+    if(!sources->at(argv[0]->i)->active) {
         return 0;
     }
 
@@ -468,14 +468,14 @@ int oscSrcPositionHandler(handlerArgs) {
     float time     = 0.0;
     float duration = 0.0;
 
-    if (argc == 5) {
+    if(argc == 5) {
         duration = argv[3]->f;
         time     = argv[4]->f;
-    } else if (argc == 4) {
+    } else if(argc == 4) {
         duration = argv[3]->f;
     }
 
-    if (twonderConf->verbose) {
+    if(twonderConf->verbose) {
         std::cout << "[V-OSCServer] position: src=" << sourceId << " x=" << newX
                   << " y=" << newY << " ts=" << time << " dur=" << duration << std::endl;
     }
@@ -492,11 +492,11 @@ int oscSrcPositionHandler(handlerArgs) {
 }
 
 int oscSrcPositionHandler3D(handlerArgs) {
-    if ((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0)) {
+    if((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0)) {
         return -1;
     }
 
-    if (!sources->at(argv[0]->i)->active) {
+    if(!sources->at(argv[0]->i)->active) {
         return 0;
     }
 
@@ -507,14 +507,14 @@ int oscSrcPositionHandler3D(handlerArgs) {
     float time     = 0.0;
     float duration = 0.0;
 
-    if (argc == 6) {
+    if(argc == 6) {
         duration = argv[4]->f;
         time     = argv[5]->f;
-    } else if (argc == 5) {
+    } else if(argc == 5) {
         duration = argv[4]->f;
     }
 
-    if (twonderConf->verbose) {
+    if(twonderConf->verbose) {
         std::cout << "[V-OSCServer] position: src=" << sourceId << " x=" << newX
                   << " y=" << newY << " z=" << newZ << " ts=" << time
                   << " dur=" << duration << std::endl;
@@ -532,11 +532,11 @@ int oscSrcPositionHandler3D(handlerArgs) {
 }
 
 int oscSrcAngleHandler(handlerArgs) {
-    if ((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0)) {
+    if((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0)) {
         return -1;
     }
 
-    if (!sources->at(argv[0]->i)->active) {
+    if(!sources->at(argv[0]->i)->active) {
         return 0;
     }
 
@@ -545,14 +545,14 @@ int oscSrcAngleHandler(handlerArgs) {
     float time     = 0.0;
     float duration = 0.0;
 
-    if (argc == 4) {
+    if(argc == 4) {
         duration = argv[2]->f;
         time     = argv[3]->f;
-    } else if (argc == 3) {
+    } else if(argc == 3) {
         duration = argv[2]->f;
     }
 
-    if (twonderConf->verbose) {
+    if(twonderConf->verbose) {
         std::cout << "[V-OSCServer] angle: src=" << sourceId << " a=" << newAngle
                   << " ts=" << time << " dur=" << duration << std::endl;
     }
@@ -563,7 +563,7 @@ int oscSrcAngleHandler(handlerArgs) {
 
     // preserve angle information for type switching of sources if source is of type
     // pointsource
-    if (sources->at(sourceId)->source->getType() == 0) {
+    if(sources->at(sourceId)->source->getType() == 0) {
         sources->at(sourceId)->angle = newAngle;
     }
 
@@ -571,12 +571,12 @@ int oscSrcAngleHandler(handlerArgs) {
 }
 
 int oscSrcTypeHandler(handlerArgs) {
-    if ((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0) || (argv[1]->i < 0)
-        || (argv[1]->i > 1)) {
+    if((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0) || (argv[1]->i < 0)
+       || (argv[1]->i > 1)) {
         return -1;
     }
 
-    if (!sources->at(argv[0]->i)->active) {
+    if(!sources->at(argv[0]->i)->active) {
         return 0;
     }
 
@@ -585,15 +585,15 @@ int oscSrcTypeHandler(handlerArgs) {
     float time   = 0.0;
 
     // if targeted source is already of the requested type, then nothing has to be done
-    if (argv[1]->i == sources->at(sourceId)->source->getType()) {
+    if(argv[1]->i == sources->at(sourceId)->source->getType()) {
         return 0;
     }
 
-    if (argc == 3) {
+    if(argc == 3) {
         time = argv[2]->f;
     }
 
-    if (twonderConf->verbose) {
+    if(twonderConf->verbose) {
         std::cout << "[V-OSCServer] type-change: src=" << sourceId << " type=" << newType
                   << " ts=" << time << std::endl;
     }
@@ -605,11 +605,11 @@ int oscSrcTypeHandler(handlerArgs) {
 }
 
 int oscSrcDopplerHandler(handlerArgs) {
-    if ((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0)) {
+    if((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0)) {
         return -1;
     }
 
-    if (!sources->at(argv[0]->i)->active) {
+    if(!sources->at(argv[0]->i)->active) {
         return 0;
     }
 
@@ -617,11 +617,11 @@ int oscSrcDopplerHandler(handlerArgs) {
     bool useDoppler = (bool)argv[1]->i;
     float time      = 0.0;
 
-    if (argc == 3) {
+    if(argc == 3) {
         time = argv[2]->f;
     }
 
-    if (twonderConf->verbose) {
+    if(twonderConf->verbose) {
         std::cout << "[V-OSCServer] doppler-change: src=" << sourceId
                   << " doppler=" << useDoppler << " ts=" << time << std::endl;
     }
@@ -634,7 +634,7 @@ int oscSrcDopplerHandler(handlerArgs) {
 }
 
 int oscReplyHandler(handlerArgs) {
-    if (twonderConf->verbose) {
+    if(twonderConf->verbose) {
         std::cout << "[V-OSCServer] reply to: " << &argv[0]->s
                   << " error number = " << argv[1]->i
                   << " error message = " << &argv[2]->s << std::endl;
@@ -644,11 +644,11 @@ int oscReplyHandler(handlerArgs) {
 }
 
 int oscSrcActivateHandler(handlerArgs) {
-    if ((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0)) {
+    if((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0)) {
         return 0;
     }
 
-    if (twonderConf->verbose) {
+    if(twonderConf->verbose) {
         std::cout << "[V-OSCServer] activated source: " << argv[0]->i << std::endl;
     }
 
@@ -658,11 +658,11 @@ int oscSrcActivateHandler(handlerArgs) {
 }
 
 int oscSrcDeactivateHandler(handlerArgs) {
-    if ((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0)) {
+    if((argv[0]->i >= twonderConf->noSources) || (argv[0]->i < 0)) {
         return 0;
     }
 
-    if (twonderConf->verbose) {
+    if(twonderConf->verbose) {
         std::cout << "[V-OSCServer] deactivated source: " << argv[0]->i << std::endl;
     }
 
@@ -682,11 +682,11 @@ int oscNoSourcesHandler(handlerArgs) {
     // this handler is only allowed to be called once and only with a valid value at
     // startup, so ignore further messages
 
-    if (twonderConf->noSources <= 0) {
-        if (argv[0]->i > 0) {
+    if(twonderConf->noSources <= 0) {
+        if(argv[0]->i > 0) {
             twonderConf->noSources = argv[0]->i;
             sources = new SourceArray(twonderConf->noSources, twonderConf->negDelayInit);
-            if (twonderConf->verbose) {
+            if(twonderConf->verbose) {
                 std::cout << "[V-OSCServer] no-sources: " << argv[0]->i << std::endl;
             }
         }
@@ -704,10 +704,10 @@ int oscRenderPolygonHandler(handlerArgs) {
     twonderConf->renderPolygon.clear();
 
     // iterate over all points and store them
-    for (int i = 1; i <= noPoints; ++i) {
+    for(int i = 1; i <= noPoints; ++i) {
         twonderConf->renderPolygon.push_back(
             Vector3D(argv[(i * 3) - 1]->f, argv[i * 3]->f, argv[(i * 3) + 1]->f));
-        if (twonderConf->verbose) {
+        if(twonderConf->verbose) {
             std::cout << "[V-OSCServer] render-polygon: x=" << argv[(i * 3) - 1]->f
                       << " y=" << argv[i * 3]->f << " z=" << argv[(i * 3) + 1]->f
                       << std::endl;
@@ -721,7 +721,7 @@ int oscRenderPolygonHandler(handlerArgs) {
 }
 
 int oscGenericHandler(handlerArgs) {
-    if (twonderConf->verbose) {
+    if(twonderConf->verbose) {
         std::cout << "\n[twonder]: received unknown osc message: " << path << std::endl;
     }
 
@@ -742,10 +742,10 @@ int main(int argc, char* argv[]) {
     twonderConf = new TwonderConfig(argc, argv);
     int result  = twonderConf->readConfig();
 
-    if (result != 0) {
+    if(result != 0) {
         std::cerr << "Error parsing twonder configfile !!!" << std::endl;
 
-        switch (result) {
+        switch(result) {
         case 1:
             std::cerr << "configfile " << twonderConf->twonderConfigfile
                       << " does not exist. " << std::endl;
@@ -782,13 +782,13 @@ int main(int argc, char* argv[]) {
 
     // read the speaker configuration file
     try {
-        if (twonderConf->verbose) {
+        if(twonderConf->verbose) {
             std::cout << "using speakers configfile: " << twonderConf->speakersConfigfile
                       << std::endl;
         }
 
         speakers = new SpkArray(twonderConf->speakersConfigfile, twonderConf->dtdDir);
-    } catch (std::exception& e) {
+    } catch(std::exception& e) {
         std::cerr << "could not read speaker configuration file "
                   << twonderConf->speakersConfigfile << ", exiting now... " << std::endl;
         std::exit(EXIT_FAILURE);
@@ -799,8 +799,8 @@ int main(int argc, char* argv[]) {
 
     // start OSCServer and register messagehandler
     try {
-        if (twonderConf->multicastGroup != nullptr
-            && twonderConf->multicastPort != nullptr) {
+        if(twonderConf->multicastGroup != nullptr
+           && twonderConf->multicastPort != nullptr) {
             std::cout << "[twonder] starting OSCServer with multicast support"
                       << std::endl;
             oscServer =
@@ -810,7 +810,7 @@ int main(int argc, char* argv[]) {
             std::cout << "[twonder] starting OSCServer" << std::endl;
             oscServer = new OSCServer(twonderConf->listeningPort);
         }
-    } catch (OSCServer::EServ) {
+    } catch(OSCServer::EServ) {
         std::cerr << "[twonder] Could not create server on port "
                   << twonderConf->listeningPort
                   << ", maybe the server( using the "
@@ -849,8 +849,8 @@ int main(int argc, char* argv[]) {
     // reconnect if it doesn't work
     // its cwonder which activates the sources with osc commands
     int timeout = 0;
-    while (twonderConf->noSources == 0) {
-        if (timeout % 4 == 0) {
+    while(twonderConf->noSources == 0) {
+        if(timeout % 4 == 0) {
             std::cout << "[twonder] Sending new connect message to cwonder." << std::endl;
             oscServer->send(twonderConf->cwonderAddr, "/WONDER/stream/render/connect",
                             "s", twonderConf->name.c_str());
@@ -860,7 +860,7 @@ int main(int argc, char* argv[]) {
         timeout++;
     }
 
-    if (twonderConf->renderPolygon.size() == 0)
+    if(twonderConf->renderPolygon.size() == 0)
         std::cout << "[twonder] WARNING: no render polygon found, can't check if source "
                      "is focused, expect unexpected behaviour"
                   << std::endl;
@@ -870,7 +870,7 @@ int main(int argc, char* argv[]) {
     std::cout << "Connection to cwonder established." << std::endl;
 
     // Initialize JACK
-    if (!initialize_jack()) {
+    if(!initialize_jack()) {
         exitCleanupFunction();
         std::cout << "exit after jack failure" << std::endl;
         std::exit(EXIT_FAILURE);
@@ -884,7 +884,7 @@ int main(int argc, char* argv[]) {
     // event loop
     // TODO: if cwonder is no more running the noSources shall be set to 0 and the we
     // should try to reconnect
-    while (true) {
+    while(true) {
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
 

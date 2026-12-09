@@ -31,7 +31,7 @@
 #include "twonder_config.h"
 
 unsigned int DelayCoeff::getSampleDelayRounded(float preDelay) {
-    if (delay + preDelay < 0) {
+    if(delay + preDelay < 0) {
         return 0;
     } else {
         return (unsigned int)((delay + preDelay)
@@ -41,7 +41,7 @@ unsigned int DelayCoeff::getSampleDelayRounded(float preDelay) {
 }
 
 float DelayCoeff::getSampleDelay(float preDelay) {
-    if (delay + preDelay < 0) {
+    if(delay + preDelay < 0) {
         return 0;
     } else {
         return (delay + preDelay) * (twonderConf->sampleRate / twonderConf->soundSpeed);

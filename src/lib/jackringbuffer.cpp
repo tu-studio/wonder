@@ -38,7 +38,7 @@ JackRingbuffer::~JackRingbuffer() {
 
 // write a void pointer. dont write NULL;
 bool JackRingbuffer::write(void* ptr) {
-    if (jack_ringbuffer_write_space(ringBuffer) >= sizeof(void*)) {
+    if(jack_ringbuffer_write_space(ringBuffer) >= sizeof(void*)) {
         jack_ringbuffer_write(ringBuffer, (char*)&ptr, sizeof(void*));
         return true;
     }
@@ -49,7 +49,7 @@ bool JackRingbuffer::write(void* ptr) {
 void* JackRingbuffer::read() {
     void* readData;
 
-    if (jack_ringbuffer_read_space(ringBuffer) >= sizeof(void*)) {
+    if(jack_ringbuffer_read_space(ringBuffer) >= sizeof(void*)) {
         jack_ringbuffer_read(ringBuffer, (char*)&readData, sizeof(void*));
         return readData;
     }

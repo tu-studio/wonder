@@ -37,12 +37,12 @@ void err_handler(int num, const char* msg, const char* where) {
 // multicastServerThread listens on random free port
 OSCServer::OSCServer(const char* port)
     : serverThread(port, err_handler), multicastServerThread(nullptr, nullptr) {
-    if (!serverThread.is_valid()) {
+    if(!serverThread.is_valid()) {
         throw EServ();
     }
     // TODO make it so this is invalid, and invert the condition. we do not want the
     // multicast thread in this operation mode
-    if (!multicastServerThread.is_valid()) {
+    if(!multicastServerThread.is_valid()) {
         throw EServ();
     }
 }
@@ -52,14 +52,14 @@ OSCServer::OSCServer(const char* port, const char* multicast_group,
     : serverThread(port, err_handler)
     , multicastServerThread(multicast_group, multicast_port, nullptr, nullptr,
                             err_handler) {
-    if (!serverThread.is_valid()) {
+    if(!serverThread.is_valid()) {
         throw EServ();
     }
 
     std::cout << "Joining Multicast group " << multicast_group << " on port "
               << multicast_port << std::endl;
 
-    if (!multicastServerThread.is_valid()) {
+    if(!multicastServerThread.is_valid()) {
         throw EServ();
     }
 }
@@ -70,18 +70,18 @@ OSCServer::~OSCServer() {
 
 void OSCServer::start() {
     serverThread.start();
-    if (multicastServerThread.is_valid()) multicastServerThread.start();
+    if(multicastServerThread.is_valid()) multicastServerThread.start();
 }
 
 void OSCServer::stop() {
     serverThread.stop();
-    if (multicastServerThread.is_valid()) multicastServerThread.stop();
+    if(multicastServerThread.is_valid()) multicastServerThread.stop();
 }
 
 void OSCServer::addMethod(const char* path, const char* types, lo_method_handler h,
                           void* user_data) {
     serverThread.add_method(path, types, h, user_data);
-    if (multicastServerThread.is_valid())
+    if(multicastServerThread.is_valid())
         multicastServerThread.add_method(path, types, h, user_data);
 }
 

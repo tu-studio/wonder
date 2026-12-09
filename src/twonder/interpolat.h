@@ -43,7 +43,7 @@ public:
     }
 
     const T getTargetValue(wonder_frames_t blocksize) const {
-        if (targetTime == (wonder_frames_t)0) {
+        if(targetTime == (wonder_frames_t)0) {
             return targetValue;
         } else {
             return currentValue
@@ -53,7 +53,7 @@ public:
     }
 
     void doInterpolationStep(wonder_frames_t blocksize) {
-        if (targetTime == (wonder_frames_t)0) {
+        if(targetTime == (wonder_frames_t)0) {
             currentValue = targetValue;
         } else {
             currentValue = currentValue

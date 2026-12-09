@@ -39,7 +39,7 @@ DelayLine::DelayLine(float maxDelay) : maxDelay(maxDelay), writePos(0), readPosF
     // create new array of fixed length and initialize all values with 0.0
     line = new float[lineLength];
 
-    for (int i = 0; i < lineLength; ++i) {
+    for(int i = 0; i < lineLength; ++i) {
         line[i] = 0.0;
     }
 }
@@ -50,12 +50,12 @@ DelayLine::~DelayLine() {
 
 void DelayLine::put(float* samples, unsigned int nsamples) {
     // XXX: maybe use memcpy... or std::copy
-    for (unsigned int i = 0; i < nsamples; ++i) {
+    for(unsigned int i = 0; i < nsamples; ++i) {
         line[writePos] = samples[i];
         ++writePos;
 
         // wrap around if end of buffer is reached
-        if (writePos >= lineLength) {
+        if(writePos >= lineLength) {
             writePos = 0;
         }
     }
@@ -71,12 +71,12 @@ void DelayLine::get(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
     readPosF = writePos - coeff0.getSampleDelay(maxDelay) - nsamples;
 
     // wrap around backwards if beginning of buffer is reached
-    if (readPosF <= -1.0) {
+    if(readPosF <= -1.0) {
         readPosF += lineLength;
     }
 
     // actually this should never happen
-    if ((readPosF <= -1.0) || (readPosF >= lineLength)) {
+    if((readPosF <= -1.0) || (readPosF >= lineLength)) {
         // prevent crash, audible clicks are better than complete failure
         readPosF = 0;
     }
@@ -89,16 +89,16 @@ void DelayLine::get(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
     float factor       = coeff0.getFactor();
     float factorsDelta = (coeff1.getFactor() - coeff0.getFactor()) / (nsamples - 1);
 
-    for (unsigned int i = 0; i < nsamples; ++i) {
+    for(unsigned int i = 0; i < nsamples; ++i) {
         samples[i] += line[(unsigned int)(readPosF + 0.5)] * factor;
 
         readPosF += readPosStepSize;
         factor += factorsDelta;
 
-        if (readPosF >= lineLengthF) {
+        if(readPosF >= lineLengthF) {
             readPosF -= lineLength;
         }
-        if (readPosF <= -1.0) {
+        if(readPosF <= -1.0) {
             readPosF += lineLength;
         }
     }
@@ -117,38 +117,38 @@ void DelayLine::getFadej(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
 
     int readPos0 = writePos - nsamples - c0delay;
 
-    if (readPos0 < 0) {
+    if(readPos0 < 0) {
         readPos0 += lineLength;
     }
 
-    if ((readPos0 < 0) || (readPos0 >= lineLength)) {
+    if((readPos0 < 0) || (readPos0 >= lineLength)) {
         // prevent crash, audible clicks are better than complete failure
         readPos0 = 0;
     }
 
     int readPos1 = writePos - nsamples - c1delay;
 
-    if (readPos1 < 0) {
+    if(readPos1 < 0) {
         readPos1 += lineLength;
     }
 
-    if ((readPos1 < 0) || (readPos1 >= lineLength)) {
+    if((readPos1 < 0) || (readPos1 >= lineLength)) {
         // prevent crash, audible clicks are better than complete failure
         readPos1 = 0;
     }
 
     // if no crossfade is needed, don't do it
-    if (c0delay == c1delay) {
-        for (unsigned int i = 0; i < nsamples; ++i) {
+    if(c0delay == c1delay) {
+        for(unsigned int i = 0; i < nsamples; ++i) {
             samples[i] += line[readPos0] * factor0;
             ++readPos0;
 
-            if (readPos0 >= lineLength) {
+            if(readPos0 >= lineLength) {
                 readPos0 = 0;
             }
         }
     } else {  // we need a crossfade
-        for (unsigned int i = 0; i < nsamples; ++i) {
+        for(unsigned int i = 0; i < nsamples; ++i) {
             // actual sample value is sum of time-shifted, scaled and faded input samples
             // fade out is achieved via reversal of fade in
             samples[i] += line[readPos0] * factor0 * fadeIn3dB[nsamples - i - 1];
@@ -157,11 +157,11 @@ void DelayLine::getFadej(DelayCoeff& coeff0, DelayCoeff& coeff1, float* samples,
             ++readPos0;
             ++readPos1;
 
-            if (readPos0 >= lineLength) {
+            if(readPos0 >= lineLength) {
                 readPos0 = 0;
             }
 
-            if (readPos1 >= lineLength) {
+            if(readPos1 >= lineLength) {
                 readPos1 = 0;
             }
         }
@@ -175,7 +175,7 @@ void DelayLine::initFadeBuffers(const unsigned int blockSize) {
 
     float stepSize = 1.0 / (blockSize - 1);
 
-    for (unsigned int i = 0; i < blockSize; i++) {
+    for(unsigned int i = 0; i < blockSize; i++) {
         fadeIn3dB[i] = sqrt(i * stepSize);
     }
 }

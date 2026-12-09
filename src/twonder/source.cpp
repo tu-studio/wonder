@@ -84,19 +84,19 @@ DelayCoeff PointSource::calcDelayCoeff(const Speaker& speaker,
     float transitionRadius = twonderConf->speakerDistance * 1.5;  // XXX: empirical value
 
     // if source is in front of speaker
-    if (normalProjection > 0.0) {
+    if(normalProjection > 0.0) {
         // don't render this source if it is in front of the speaker
         // but is not a focussed source
-        if ((!isFocused(sourcePos)) && (spkToSrcDistance > transitionRadius))
+        if((!isFocused(sourcePos)) && (spkToSrcDistance > transitionRadius))
             return DelayCoeff(0.0, 0.0);
 
         // don't render this source if it is outside of the defined maximum range
         // for focussed sources
-        if (spkToSrcDistance > twonderConf->focusLimit) return DelayCoeff(0.0, 0.0);
+        if(spkToSrcDistance > twonderConf->focusLimit) return DelayCoeff(0.0, 0.0);
 
         inFocus = twonderConf->focusLimit - spkToSrcDistance;
-        if (inFocus < twonderConf->focusMargin) {  // fade out within (fadelimit -
-                                                   // fademargin up to fadelimit
+        if(inFocus < twonderConf->focusMargin) {  // fade out within (fadelimit -
+                                                  // fademargin up to fadelimit
             window = hanning(inFocus / twonderConf->focusMargin);
         }
         // if rendering focussed sources we need to use a "negative delay",
@@ -112,7 +112,7 @@ DelayCoeff PointSource::calcDelayCoeff(const Speaker& speaker,
 
     // calculate amplitudefactor according to being in- or outside the transition area
     // around the speakers
-    if (spkToSrcDistance > transitionRadius) {
+    if(spkToSrcDistance > transitionRadius) {
         // delay is a signed version of srcSpkDistance
         amplitudeFactor =
             (sqrtf(twonderConf->reference / (twonderConf->reference + delay)))
@@ -135,11 +135,11 @@ DelayCoeff PointSource::calcDelayCoeff(const Speaker& speaker,
 }
 
 bool PointSource::isFocused(const Vector3D& sourcePos) {
-    if (twonderConf->ioMode == IOM_ALWAYSOUT) {
+    if(twonderConf->ioMode == IOM_ALWAYSOUT) {
         return false;
     }
 
-    if (twonderConf->ioMode == IOM_ALWAYSIN) {
+    if(twonderConf->ioMode == IOM_ALWAYSIN) {
         return true;
     }
 
@@ -156,17 +156,17 @@ bool PointSource::isFocused(const Vector3D& sourcePos) {
     float y2;
     bool inside = false;
 
-    if (n_points == 0) {
+    if(n_points == 0) {
         return false;
     }
     xold = twonderConf->renderPolygon[n_points - 1][0];
     yold = twonderConf->renderPolygon[n_points - 1][1];
 
-    for (int i = 0; i < n_points; ++i) {
+    for(int i = 0; i < n_points; ++i) {
         xnew = twonderConf->renderPolygon[i][0];
         ynew = twonderConf->renderPolygon[i][1];
 
-        if (xnew > xold) {
+        if(xnew > xold) {
             x1 = xold;
             y1 = yold;
             x2 = xnew;
@@ -178,8 +178,8 @@ bool PointSource::isFocused(const Vector3D& sourcePos) {
             y2 = yold;
         }
 
-        if ((xSrc > xnew) == (xSrc <= xold)
-            && ((ySrc - y1) * (x2 - x1) < (y2 - y1) * (xSrc - x1))) {
+        if((xSrc > xnew) == (xSrc <= xold)
+           && ((ySrc - y1) * (x2 - x1) < (y2 - y1) * (xSrc - x1))) {
             inside = !inside;
         }
 
@@ -213,7 +213,7 @@ DelayCoeff PlaneWave::calcDelayCoeff(const Speaker& speaker, const Angle& ang) {
     // wave
     float factor = speaker.get3DNormal() * ang.getNormal();
 
-    if (factor <= 0.0) {
+    if(factor <= 0.0) {
         return DelayCoeff(0.0, 0.0);
     } else {
         return DelayCoeff(delay, factor * speaker.getCosAlpha() * twonderConf->planeComp);
@@ -238,7 +238,7 @@ void SourceAggregate::reset() {
 }
 
 SourceArray::SourceArray(int noSources, float negDelay) {
-    for (int i = 0; i < noSources; ++i) {
+    for(int i = 0; i < noSources; ++i) {
         Vector3D defaultSourcePos(0.0f, 1.0f, 2.0f);
         SourceAggregate* temp = new SourceAggregate(defaultSourcePos, negDelay);
         push_back(temp);
@@ -246,7 +246,7 @@ SourceArray::SourceArray(int noSources, float negDelay) {
 }
 
 SourceArray::~SourceArray() {
-    while (!empty()) {
+    while(!empty()) {
         delete back();
         pop_back();
     }

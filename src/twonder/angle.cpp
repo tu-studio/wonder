@@ -36,7 +36,7 @@ Angle::Angle(float angle) {
     this->angle =
         (angle < 0) ? (2 * M_PI + fmodf(angle, 2 * M_PI)) : (fmodf(angle, 2 * M_PI));
 
-    if (this->angle >= M_PI) {
+    if(this->angle >= M_PI) {
         this->angle -= (2 * M_PI);
     }
 }

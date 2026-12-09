@@ -33,7 +33,7 @@ using std::string;
 string join(string a, string b) {
     string path = a;
 
-    if (path == "" || path.at((path.length() - 1)) == '/') {
+    if(path == "" || path.at((path.length() - 1)) == '/') {
         path += b;
     } else {
         path += (string) "/" += b;

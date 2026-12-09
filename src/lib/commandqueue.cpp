@@ -54,7 +54,7 @@ CommandList::CommandList(Command* cmd) : std::list<Command*>() {
 }
 
 CommandList::~CommandList() {
-    while (!empty()) {
+    while(!empty()) {
         delete front();
         pop_front();
     }
@@ -77,7 +77,7 @@ void CommandQueue::put(Command* command) {
 
     pthread_mutex_lock(&mutex);
 
-    while (!write(reinterpret_cast<void*>(commandList))) {
+    while(!write(reinterpret_cast<void*>(commandList))) {
         std::this_thread::sleep_for(std::chrono::microseconds(100));
     }
 
@@ -108,7 +108,7 @@ void FreeQueue::put(CommandList* commandList) {
     //      An audible click is better than the whole system breaking down due to memory
     //      shortage
 
-    if (!write(reinterpret_cast<void*>(commandList))) {
+    if(!write(reinterpret_cast<void*>(commandList))) {
         delete commandList;
     }
 }
@@ -118,7 +118,7 @@ void FreeQueue::flush() {
 
     pthread_mutex_lock(&mutex);
 
-    while ((commandListToDelete = reinterpret_cast<CommandList*>(read())) != nullptr) {
+    while((commandListToDelete = reinterpret_cast<CommandList*>(read())) != nullptr) {
         delete commandListToDelete;
     }
 
