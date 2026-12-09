@@ -104,6 +104,12 @@ each rendered by its own twonder (`speaker1` of every instance is the first
 speaker of *its* file). All instances receive the same source positions and the
 same render polygon from the controller; nothing else needs to be shared.
 
+A speaker array file may also contain no segments at all (an empty
+`<speakerarray></speakerarray>`). twonder then starts normally with its input
+ports but without any speaker outputs. Use this as a placeholder to keep the
+numbering of the files (and so the JACK names and OSC ports of the following
+instances) stable when one output of a machine is not in use.
+
 ## Complete example: 4 × 4 m square, 64 speakers
 
 A square room with 16 speakers on each wall, 0.25 m apart, all at z = 2.0 and

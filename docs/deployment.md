@@ -24,7 +24,8 @@ need none of this; see [Local test setup](testing.md).
 ```
 
 See [Writing a configuration](configuration.md) for the contents of the XML
-files. `examples/config/` contains the complete trees of real installations.
+files. `examples/config/` contains the configurations of real installations,
+with one `speaker-positions/` folder per machine.
 
 The start scripts pick up every file matching `speaker-positions/twonder_*`,
 **sorted alphabetically**. Zero-pad numbers if you have more than nine files
