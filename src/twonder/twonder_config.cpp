@@ -360,16 +360,16 @@ void TwonderConfig::readRoomConfig() {
     YAML::Node root;
     try {
         root = YAML::LoadFile(roomConfigfile);
-    } catch (const YAML::BadFile&) {
+    } catch(const YAML::BadFile&) {
         throw std::runtime_error("room file " + roomConfigfile
                                  + " does not exist or cannot be read");
-    } catch (const YAML::Exception& ex) {
+    } catch(const YAML::Exception& ex) {
         throw std::runtime_error("room file " + roomConfigfile
                                  + " is not valid YAML: " + ex.what());
     }
 
     const YAML::Node room = root["room"];
-    if (!room.IsMap()) {
+    if(!room.IsMap()) {
         throw std::runtime_error("room file " + roomConfigfile
                                  + " has no 'room' section");
     }
@@ -377,16 +377,16 @@ void TwonderConfig::readRoomConfig() {
     renderPolygon.clear();
 
     const YAML::Node polygon = room["room_polygon"];
-    if (!polygon) {
+    if(!polygon) {
         return;  // optional, main() warns if no polygon is present
     }
 
     try {
-        if (!polygon.IsSequence()) {
+        if(!polygon.IsSequence()) {
             throw std::runtime_error("'room_polygon' must be a list of [x, y, z] points");
         }
-        for (const auto& point : polygon) {
-            if (!point.IsSequence() || point.size() != 3) {
+        for(const auto& point : polygon) {
+            if(!point.IsSequence() || point.size() != 3) {
                 throw std::runtime_error("polygon vertex at line "
                                          + std::to_string(point.Mark().line + 1)
                                          + " must be a list [x, y, z]");
@@ -394,12 +394,12 @@ void TwonderConfig::readRoomConfig() {
             renderPolygon.emplace_back(point[0].as<float>(), point[1].as<float>(),
                                        point[2].as<float>());
         }
-        if (renderPolygon.size() < 3) {
+        if(renderPolygon.size() < 3) {
             throw std::runtime_error("'room_polygon' needs at least 3 vertices");
         }
-    } catch (const YAML::Exception& ex) {
+    } catch(const YAML::Exception& ex) {
         throw std::runtime_error("room file " + roomConfigfile + ": " + ex.what());
-    } catch (const std::runtime_error& ex) {
+    } catch(const std::runtime_error& ex) {
         throw std::runtime_error("room file " + roomConfigfile + ": " + ex.what());
     }
 }

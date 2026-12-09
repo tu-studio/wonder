@@ -757,24 +757,24 @@ int main(int argc, char* argv[]) {
 
     // read the room configuration file
     try {
-        if (twonderConf->verbose) {
+        if(twonderConf->verbose) {
             std::cout << "using room configfile: " << twonderConf->roomConfigfile
                       << std::endl;
         }
 
         twonderConf->readRoomConfig();
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
         std::cerr << "could not read room configuration: " << e.what()
                   << ", exiting now... " << std::endl;
         std::exit(EXIT_FAILURE);
     }
 
-    if (twonderConf->renderPolygon.empty()) {
+    if(twonderConf->renderPolygon.empty()) {
         std::cout << "[twonder] WARNING: no render polygon found, can't check if source "
                      "is focused, expect unexpected behaviour"
                   << std::endl;
-    } else if (twonderConf->verbose) {
-        for (const auto& p : twonderConf->renderPolygon) {
+    } else if(twonderConf->verbose) {
+        for(const auto& p : twonderConf->renderPolygon) {
             std::cout << "[V-twonder] render-polygon: x=" << p[0] << " y=" << p[1]
                       << " z=" << p[2] << std::endl;
         }
