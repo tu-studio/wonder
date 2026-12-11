@@ -29,85 +29,67 @@
 #include "rtcommandengine.h"
 
 #include <algorithm>
+#include <memory>
 
-RTCommandEngine::RTCommandEngine() : commandQueue(), freeQueue(), accumulatedCommands() {
-    commandsToBeFreed = nullptr;
-}
+RTCommandEngine::RTCommandEngine() = default;
 
-RTCommandEngine::~RTCommandEngine() {
-    if(commandsToBeFreed) {
-        delete commandsToBeFreed;
-    }
-}
+RTCommandEngine::~RTCommandEngine() = default;
 
-void RTCommandEngine::put(Command* cmd) {
-    commandQueue.put(cmd);
+void RTCommandEngine::put(std::unique_ptr<Command> command) {
+    commandQueue.put(std::move(command));
     freeQueue.flush();
 }
 
 void RTCommandEngine::mergeIncomingCommands() {
-    CommandList* queuedCommandList;
+    while(CommandList* queuedCommandList = commandQueue.get()) {
+        // merge the queued commands into accumulatedCommands
+        // merge the commands queued up from the non-RT thread into accumulatedCommands
+        // position in the list is determined by timestamp (earlier commands come first)
+        accumulatedCommands.merge(*queuedCommandList, [](const auto& a, const auto& b) {
+            return a->getTimeStamp() < b->getTimeStamp();
+        });
 
-    while((queuedCommandList = commandQueue.get()) != nullptr) {
-        // Keep accumulatedCommands sorted by timestamp. merge() without a comparator
-        // would compare the Command pointers, i.e. memory addresses. merge() is stable,
-        // so commands with equal timestamps stay in arrival order.
-        accumulatedCommands.merge(*queuedCommandList,
-                                  [](const Command* a, const Command* b) {
-                                      return a->getTimeStamp() < b->getTimeStamp();
-                                  });
-
-        if(commandsToBeFreed == nullptr) {
-            commandsToBeFreed = queuedCommandList;
-        } else {
-            if(commandsToBeFreed->empty()) {
-                freeQueue.put(queuedCommandList);
-            } else {
-                freeQueue.put(commandsToBeFreed);
-                commandsToBeFreed = queuedCommandList;
-            }
-        }
+        // queuedCommandList is empty now. Reuse it to send the executed commands back
+        // to the non-RT thread, on which the it (together with its contents) will be
+        // deleted splice() only relinks nodes, so nothing is allocated or freed here.
+        queuedCommandList->splice(queuedCommandList->end(), commandsToBeFreed);
+        freeQueue.put(queuedCommandList);
     }
 }
 
 CommandList* RTCommandEngine::getDueCommands(TimeStamp timeStamp) {
-    if((!accumulatedCommands.empty()) && (commandsToBeFreed != nullptr)) {
-        CommandList::iterator it = accumulatedCommands.begin();
+    auto firstNotDue = std::find_if(
+        accumulatedCommands.cbegin(), accumulatedCommands.cend(),
+        [&timeStamp](const auto& a) { return !(a->getTimeStamp() < timeStamp); });
 
-        while(it != accumulatedCommands.end() && ((*it)->getTimeStamp() < timeStamp)) {
-            ++it;
-        }
-
-        if(it != accumulatedCommands.begin()) {
-            returnValueList.splice(returnValueList.end(), accumulatedCommands,
-                                   accumulatedCommands.begin(), it);
-            return &returnValueList;
-        } else {
-            return nullptr;
-        }
-    } else {
+    if(firstNotDue == accumulatedCommands.cbegin()) {
+        // none of the queued up commands are due yet
         return nullptr;
     }
+
+    // currently, returnValueList holds either
+    // - nothing
+    // - or all commands that are due but have not yet been executed
+    // add all new due commands at the end of returnValueList
+    returnValueList.splice(returnValueList.cend(), accumulatedCommands,
+                           accumulatedCommands.cbegin(), firstNotDue);
+    return &returnValueList;
 }
 
 void RTCommandEngine::scheduleCommandListForDeletion(CommandList* commandList) {
-    commandsToBeFreed->splice(commandsToBeFreed->end(), *commandList,
-                              commandList->begin(), commandList->end());
-}
-
-void RTCommandEngine::processCommand(Command* command) {
-    command->execute();
+    commandsToBeFreed.splice(commandsToBeFreed.end(), *commandList);
 }
 
 void RTCommandEngine::evaluateCommands(TimeStamp timeStamp) {
     mergeIncomingCommands();
 
-    CommandList* commandList = getDueCommands(timeStamp);
-
-    if(commandList) {
-        // commandList is in timestamp order, ties in arrival order (the jack ringbuffer
-        // is FIFO), so the newest of several same-time commands is executed last.
-        std::for_each(commandList->begin(), commandList->end(), processCommand);
-        scheduleCommandListForDeletion(commandList);
+    CommandList* dueCommands = getDueCommands(timeStamp);
+    if(!dueCommands) {
+        return;
     }
+
+    for(const auto& command : *dueCommands) {
+        command->execute();
+    }
+    scheduleCommandListForDeletion(dueCommands);
 }

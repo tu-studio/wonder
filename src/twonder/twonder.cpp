@@ -33,6 +33,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
+#include <memory>
 #include <string>
 #include <thread>
 #include <vector>
@@ -479,11 +480,12 @@ int oscSrcPositionHandler(handlerArgs) {
 
     Vector3D newPos(newX, newY, newZ);
 
-    MoveCommand* moveCmd = new MoveCommand(
+    auto moveCmd = std::make_unique<MoveCommand>(
         newPos, sourceId,
         TimeStamp((wonder_frames_t)(time * (float)twonderConf->sampleRate)),
         (int)(duration * twonderConf->sampleRate));
-    realtimeCommandEngine->put(moveCmd);
+
+    realtimeCommandEngine->put(std::move(moveCmd));
 
     return 0;
 }
@@ -519,11 +521,11 @@ int oscSrcPositionHandler3D(handlerArgs) {
 
     Vector3D newPos(newX, newY, newZ);
 
-    MoveCommand* moveCmd = new MoveCommand(
+    auto moveCmd = std::make_unique<MoveCommand>(
         newPos, sourceId,
         TimeStamp((wonder_frames_t)(time * (float)twonderConf->sampleRate)),
         (int)(duration * twonderConf->sampleRate));
-    realtimeCommandEngine->put(moveCmd);
+    realtimeCommandEngine->put(std::move(moveCmd));
 
     return 0;
 }
@@ -554,9 +556,9 @@ int oscSrcAngleHandler(handlerArgs) {
                   << " ts=" << time << " dur=" << duration << std::endl;
     }
 
-    AngleCommand* angleCmd = new AngleCommand(newAngle, sourceId, TimeStamp(time),
-                                              (int)(duration * twonderConf->sampleRate));
-    realtimeCommandEngine->put(angleCmd);
+    auto angleCmd = std::make_unique<AngleCommand>(
+        newAngle, sourceId, TimeStamp(time), (int)(duration * twonderConf->sampleRate));
+    realtimeCommandEngine->put(std::move(angleCmd));
 
     // preserve angle information for type switching of sources if source is of type
     // pointsource
@@ -595,8 +597,8 @@ int oscSrcTypeHandler(handlerArgs) {
                   << " ts=" << time << std::endl;
     }
 
-    TypeChangeCommand* typeCmd = new TypeChangeCommand(sourceId, newType, time);
-    realtimeCommandEngine->put(typeCmd);
+    auto typeCmd = std::make_unique<TypeChangeCommand>(sourceId, newType, time);
+    realtimeCommandEngine->put(std::move(typeCmd));
 
     return 0;
 }
@@ -623,9 +625,8 @@ int oscSrcDopplerHandler(handlerArgs) {
                   << " doppler=" << useDoppler << " ts=" << time << std::endl;
     }
 
-    DopplerChangeCommand* dopplerCmd =
-        new DopplerChangeCommand(sourceId, useDoppler, time);
-    realtimeCommandEngine->put(dopplerCmd);
+    auto dopplerCmd = std::make_unique<DopplerChangeCommand>(sourceId, useDoppler, time);
+    realtimeCommandEngine->put(std::move(dopplerCmd));
 
     return 0;
 }

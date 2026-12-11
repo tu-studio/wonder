@@ -28,31 +28,31 @@
 
 #include "jackringbuffer.h"
 
-JackRingbuffer::JackRingbuffer(int size) {
+JackRingBuffer::JackRingBuffer(int size) {
     ringBuffer = jack_ringbuffer_create(size);
 }
 
-JackRingbuffer::~JackRingbuffer() {
+JackRingBuffer::~JackRingBuffer() {
     jack_ringbuffer_free(ringBuffer);
 }
 
-// write a void pointer. dont write NULL;
-bool JackRingbuffer::write(void* ptr) {
-    if(jack_ringbuffer_write_space(ringBuffer) >= sizeof(void*)) {
-        jack_ringbuffer_write(ringBuffer, (char*)&ptr, sizeof(void*));
-        return true;
+bool JackRingBuffer::write(void* ptr) {
+    // not enough space in queue to write a void*
+    if(jack_ringbuffer_write_space(ringBuffer) < sizeof(void*)) {
+        return false;
     }
 
-    return false;
+    jack_ringbuffer_write(ringBuffer, (char*)&ptr, sizeof(void*));
+    return true;
 }
 
-void* JackRingbuffer::read() {
-    void* readData;
-
-    if(jack_ringbuffer_read_space(ringBuffer) >= sizeof(void*)) {
-        jack_ringbuffer_read(ringBuffer, (char*)&readData, sizeof(void*));
-        return readData;
+void* JackRingBuffer::read() {
+    if(jack_ringbuffer_read_space(ringBuffer) < sizeof(void*)) {
+        // not enough data in queue yet to read a void*
+        return nullptr;
     }
 
-    return nullptr;
+    void* readData;
+    jack_ringbuffer_read(ringBuffer, (char*)&readData, sizeof(void*));
+    return readData;
 }

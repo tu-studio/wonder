@@ -28,18 +28,29 @@
 
 #pragma once
 
-#include <jack/ringbuffer.h>
+#include <memory>
 
-class JackRingbuffer {
+#include "commandqueue.h"
+#include "timestamp.h"
+
+class RTCommandEngine {
 public:
-    JackRingbuffer(int size = 256);
+    RTCommandEngine();
+    ~RTCommandEngine();
 
-    ~JackRingbuffer();
-
-    void* read();
-
-    bool write(void* ptr);
+    // enqueue a Command on the non-RT thread to evaluate it on the RT thread
+    void put(std::unique_ptr<Command> command);
+    void evaluateCommands(TimeStamp timeStamp);
 
 private:
-    jack_ringbuffer_t* ringBuffer;
+    CommandQueue commandQueue;
+    FreeQueue freeQueue;
+    CommandList accumulatedCommands;
+    CommandList returnValueList;
+    // executed commands, waiting to be sent back to the non-RT thread for deletion
+    CommandList commandsToBeFreed;
+
+    void mergeIncomingCommands();
+    CommandList* getDueCommands(TimeStamp timeStamp);
+    void scheduleCommandListForDeletion(CommandList* commands);
 };

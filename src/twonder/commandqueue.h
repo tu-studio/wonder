@@ -28,61 +28,48 @@
 
 #pragma once
 
-#include <pthread.h>
-
-#include <chrono>
 #include <list>
-#include <thread>
+#include <memory>
+#include <mutex>
 
 #include "jackringbuffer.h"
 #include "timestamp.h"
 
 class Command {
+    // base class for commands that the audio thread can execute
 public:
-    Command(TimeStamp timeStamp);
-
-    virtual ~Command();
-
-    virtual void execute();
-
-    TimeStamp getTimeStamp() const;
+    Command(TimeStamp timeStamp) : timeStamp{timeStamp} {};
+    virtual ~Command()     = default;
+    virtual void execute() = 0;
+    TimeStamp getTimeStamp() const {
+        return timeStamp;
+    }
 
 private:
     TimeStamp timeStamp;
 };
 
-class CommandList : public std::list<Command*> {
+using CommandList = std::list<std::unique_ptr<Command>>;
+
+class CommandQueue {
 public:
-    CommandList();
-    CommandList(Command* commandd);
-
-    ~CommandList();
-};
-
-class CommandQueue : private JackRingbuffer {
-public:
-    CommandQueue();
-
     ~CommandQueue();
-
-    void put(Command* command);
-
+    void put(std::unique_ptr<Command> command);
     CommandList* get();
 
 private:
-    pthread_mutex_t mutex;
+    JackRingBuffer buffer;
+    std::mutex mutex;
 };
 
-class FreeQueue : private JackRingbuffer {
+class FreeQueue {
 public:
-    FreeQueue();
-
     ~FreeQueue();
-
     void put(CommandList* commandList);
-
+    CommandList* get();
     void flush();
 
 private:
-    pthread_mutex_t mutex;
+    JackRingBuffer buffer;
+    std::mutex mutex;
 };

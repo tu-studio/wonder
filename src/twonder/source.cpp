@@ -30,8 +30,8 @@
 
 #include <cmath>
 
-#include "speaker.h"
 #include "delaycoeff.h"
+#include "speaker.h"
 #include "twonder_config.h"
 
 Source::~Source() = default;

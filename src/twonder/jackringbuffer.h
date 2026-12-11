@@ -28,35 +28,17 @@
 
 #pragma once
 
-#include "commandqueue.h"
-#include "timestamp.h"
+#include <jack/ringbuffer.h>
 
-class RTCommandEngine {
+class JackRingBuffer {
 public:
-    RTCommandEngine();
-    ~RTCommandEngine();
-
-    // enqueue a Command, in order for it to be evaluated later on.
-    // the caller must not delete the Command object. This is done automatically via the
-    // freeQueue.
-    void put(Command* command);
-
-    void evaluateCommands(TimeStamp timeStamp);
+    explicit JackRingBuffer(int size = 256);
+    JackRingBuffer(const JackRingBuffer&)            = delete;
+    JackRingBuffer& operator=(const JackRingBuffer&) = delete;
+    ~JackRingBuffer();
+    bool write(void* ptr);
+    void* read();
 
 private:
-    CommandQueue commandQueue;
-    FreeQueue freeQueue;
-
-    CommandList accumulatedCommands;
-    CommandList returnValueList;
-
-    CommandList* commandsToBeFreed;
-
-    void mergeIncomingCommands();
-
-    CommandList* getDueCommands(TimeStamp timeStamp);
-
-    void scheduleCommandListForDeletion(CommandList* commands);
-
-    static void processCommand(Command* command);
+    jack_ringbuffer_t* ringBuffer;
 };

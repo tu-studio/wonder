@@ -28,101 +28,80 @@
 
 #include "commandqueue.h"
 
-//---------------------------------Command------------------------------------//
-
-Command::~Command() = default;
-
-void Command::execute() {
-}
-
-Command::Command(TimeStamp timeStamp) : timeStamp(timeStamp) {
-}
-
-TimeStamp Command::getTimeStamp() const {
-    return timeStamp;
-}
-
-//-----------------------------end of Command---------------------------------//
-
-//-------------------------------CommandList----------------------------------//
-
-CommandList::CommandList() : std::list<Command*>() {
-}
-
-CommandList::CommandList(Command* cmd) : std::list<Command*>() {
-    push_back(cmd);
-}
-
-CommandList::~CommandList() {
-    while(!empty()) {
-        delete front();
-        pop_front();
-    }
-}
-
-//----------------------------end of CommandList------------------------------//
+#include <chrono>
+#include <memory>
+#include <mutex>
+#include <thread>
+#include <utility>
 
 //------------------------------CommandQueue----------------------------------//
 
-CommandQueue::CommandQueue() {
-    pthread_mutex_init(&mutex, nullptr);
-}
-
 CommandQueue::~CommandQueue() {
-    pthread_mutex_destroy(&mutex);
+    // delete any left-over commands
+    // we could also just leak them since the application is closing at this point
+    while(auto commandList = get()) {
+        delete commandList;
+    }
 }
 
-void CommandQueue::put(Command* command) {
-    CommandList* commandList = new CommandList(command);
+void CommandQueue::put(std::unique_ptr<Command> command) {
+    // called from non-RT thread
+    // add new commands to the buffer so that they can be read on the RT thread
+    CommandList* commandList = new CommandList;
+    commandList->push_back(std::move(command));
 
-    pthread_mutex_lock(&mutex);
+    // there might be multiple OSC threads wanting to write to the JackRingBuffer
+    // since the buffer is single reader, single consumer, guard access to it with a mutex
+    std::lock_guard<std::mutex> guard(mutex);
 
-    while(!write(reinterpret_cast<void*>(commandList))) {
+    while(!buffer.write(reinterpret_cast<void*>(commandList))) {
+        // if the buffer is full it means the audio thread has not read all commands yet
+        // wait for a while and retry again in that case
         std::this_thread::sleep_for(std::chrono::microseconds(100));
     }
-
-    pthread_mutex_unlock(&mutex);
 }
 
 CommandList* CommandQueue::get() {
-    return reinterpret_cast<CommandList*>(read());
+    return reinterpret_cast<CommandList*>(buffer.read());
 }
 
 //---------------------------end of CommandQueue------------------------------//
 
 //--------------------------------FreeQueue-----------------------------------//
 
-FreeQueue::FreeQueue() {
-    pthread_mutex_init(&mutex, nullptr);
-}
-
 FreeQueue::~FreeQueue() {
-    pthread_mutex_destroy(&mutex);
+    flush();
 }
 
 void FreeQueue::put(CommandList* commandList) {
-    // This tries to put the list of commands onto the free Queue.
-    // If the queue is full, then the list will not get freed producing a memory leak.
-    //
-    // XXX: For safety reasons it is better to free the object in that case.
-    //      An audible click is better than the whole system breaking down due to memory
-    //      shortage
+    // called from the RT thread
+    // hand CommandList back to the non-realtime side to be freed
+    // if the queue is full, we have two options:
+    // 1) leak the memory (RT-safe, but can lead to memory exhaustion).
+    //    The chances of leaked CommandList objects exhausting our system memory are
+    //    quite slim, especially since twonder is used in a context where reboots are
+    //    daily.
+    // 2) delete the memory (non-RT-safe)
+    //    Deleting a small CommandList probably wouldn't take a long time, but it is still
+    //    fundamentally a non-RT-safe operation and tools like RTSan would not allow it
+    // our predecessors opted for deletion, in my personal opinion I would leak
+    // but let's not rock the boat too much ;)
+    // so the deletion stays
 
-    if(!write(reinterpret_cast<void*>(commandList))) {
+    if(!buffer.write(reinterpret_cast<void*>(commandList))) {
         delete commandList;
     }
 }
 
+CommandList* FreeQueue::get() {
+    return reinterpret_cast<CommandList*>(buffer.read());
+}
+
 void FreeQueue::flush() {
-    CommandList* commandListToDelete;
-
-    pthread_mutex_lock(&mutex);
-
-    while((commandListToDelete = reinterpret_cast<CommandList*>(read())) != nullptr) {
-        delete commandListToDelete;
+    std::lock_guard<std::mutex> guard(mutex);
+    while(auto commandList = get()) {
+        delete commandList;
     }
-
-    pthread_mutex_unlock(&mutex);
 }
 
 //-----------------------------end of FreeQueue-------------------------------//

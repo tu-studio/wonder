@@ -55,10 +55,10 @@ set(WONDER_DATA_DIR "${CMAKE_INSTALL_FULL_DATADIR}/wonder")
 configure_file(src/include/config.h.in "${CMAKE_CURRENT_BINARY_DIR}/generated/config.h" @ONLY)
 
 add_executable(twonder
-  src/lib/commandqueue.cpp
-  src/lib/jackringbuffer.cpp
+  src/twonder/commandqueue.cpp
+  src/twonder/jackringbuffer.cpp
   src/lib/oscin.cpp
-  src/lib/rtcommandengine.cpp
+  src/twonder/rtcommandengine.cpp
   src/lib/timestamp.cpp
   src/lib/wonder_path.cpp
   src/twonder/angle.cpp
