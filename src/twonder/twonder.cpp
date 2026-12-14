@@ -44,7 +44,7 @@
 #include <systemd/sd-daemon.h>
 #endif
 
-#include "oscin.h"
+#include "oscserver.h"
 #include "rtcommandengine.h"
 #include "source.h"
 #include "speaker.h"
@@ -737,8 +737,13 @@ void signalHandler(int signal) {
 
 int main(int argc, char* argv[]) {
     // read the twonder configuration file
-    twonderConf = new TwonderConfig(argc, argv);
-    int result  = twonderConf->readConfig();
+    try {
+        twonderConf = new TwonderConfig(argc, argv);
+    } catch(const std::exception& e) {
+        std::cerr << "[twonder] " << e.what() << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
+    int result = twonderConf->readConfig();
 
     if(result != 0) {
         std::cerr << "Error parsing twonder configfile !!!" << std::endl;
@@ -800,23 +805,18 @@ int main(int argc, char* argv[]) {
 
     // start OSCServer and register messagehandler
     try {
-        if(twonderConf->multicastGroup != nullptr
-           && twonderConf->multicastPort != nullptr) {
+        std::optional<OSCServer::MulticastConfig> multicast;
+        if(twonderConf->multicastGroup != nullptr) {
             std::cout << "[twonder] starting OSCServer with multicast support"
                       << std::endl;
-            oscServer =
-                new OSCServer(twonderConf->listeningPort, twonderConf->multicastGroup,
-                              twonderConf->multicastPort);
+            multicast = OSCServer::MulticastConfig{twonderConf->multicastGroup,
+                                                   twonderConf->multicastPort};
         } else {
             std::cout << "[twonder] starting OSCServer" << std::endl;
-            oscServer = new OSCServer(twonderConf->listeningPort);
         }
-    } catch(OSCServer::EServ) {
-        std::cerr << "[twonder] Could not create server on port "
-                  << twonderConf->listeningPort
-                  << ", maybe the server( using the "
-                     "same port ) is already running?"
-                  << std::endl;
+        oscServer = new OSCServer(twonderConf->listeningPort, multicast);
+    } catch(const std::exception& e) {
+        std::cerr << "[twonder] " << e.what() << std::endl;
         std::exit(EXIT_FAILURE);
     }
 

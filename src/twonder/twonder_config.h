@@ -60,12 +60,12 @@ public:
 
     lo_address cwonderAddr;
     const char* cwonderHost;
-    const char* cwonderPort;
+    int cwonderPort;
 
     const char* multicastGroup;
-    const char* multicastPort;
+    int multicastPort;
 
-    const char* listeningPort;
+    int listeningPort;  // 0 lets the OS pick a free port
 
     float planeComp;  // amplitude compensation for plane waves, should be < 1
     float soundSpeed;

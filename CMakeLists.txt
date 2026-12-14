@@ -57,7 +57,7 @@ configure_file(src/include/config.h.in "${CMAKE_CURRENT_BINARY_DIR}/generated/co
 add_executable(twonder
   src/twonder/commandqueue.cpp
   src/twonder/jackringbuffer.cpp
-  src/lib/oscin.cpp
+  src/twonder/oscserver.cpp
   src/twonder/rtcommandengine.cpp
   src/lib/timestamp.cpp
   src/lib/wonder_path.cpp

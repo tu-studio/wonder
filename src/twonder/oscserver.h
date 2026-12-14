@@ -31,13 +31,19 @@
 #include <lo/lo.h>
 #include <lo/lo_cpp.h>
 
+#include <optional>
+#include <string>
+
 /// A wrapper class for the liblo osc server
 class OSCServer {
 public:
-    OSCServer(const char* port);
-    OSCServer(const char* port, const char* multicast_group, const char* multicast_port);
-
-    ~OSCServer();
+    struct MulticastConfig {
+        std::string group;
+        int port;
+    };
+    // always listens on port (unicast); additionally joins the multicast group if given.
+    // throws std::runtime_error if a server cannot be created
+    explicit OSCServer(int port, std::optional<MulticastConfig> multicast = std::nullopt);
 
     void start();
     void stop();
@@ -47,10 +53,10 @@ public:
 
     // currently only one value as content is allowed
     void send(lo_address addr, const char* path, const char* types, const char* value);
-    // internal exception class
-    class EServ {};
 
 private:
+    static void err_handler(int num, const char* msg, const char* where);
     lo::ServerThread serverThread;
-    lo::ServerThread multicastServerThread;
+    // only exists if a multicast group was configured
+    std::optional<lo::ServerThread> multicastServerThread;
 };

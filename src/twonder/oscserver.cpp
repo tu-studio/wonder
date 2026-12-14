@@ -26,67 +26,63 @@
  *                                                                                   *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-#include "oscin.h"
+#include "oscserver.h"
 
 #include <iostream>
+#include <stdexcept>
 
-void err_handler(int num, const char* msg, const char* where) {
-    std::cout << "Error " << num << " while creating server in function " << where << ": "
-              << msg << std::endl;
-}
-// multicastServerThread listens on random free port
-OSCServer::OSCServer(const char* port)
-    : serverThread(port, err_handler), multicastServerThread(nullptr, nullptr) {
+OSCServer::OSCServer(int port, std::optional<MulticastConfig> multicast)
+    : serverThread(port, err_handler) {
     if(!serverThread.is_valid()) {
-        throw EServ();
-    }
-    // TODO make it so this is invalid, and invert the condition. we do not want the
-    // multicast thread in this operation mode
-    if(!multicastServerThread.is_valid()) {
-        throw EServ();
-    }
-}
-
-OSCServer::OSCServer(const char* port, const char* multicast_group,
-                     const char* multicast_port)
-    : serverThread(port, err_handler)
-    , multicastServerThread(multicast_group, multicast_port, nullptr, nullptr,
-                            err_handler) {
-    if(!serverThread.is_valid()) {
-        throw EServ();
+        throw std::runtime_error("could not create OSC server on port "
+                                 + std::to_string(port)
+                                 + ", maybe another server is already using this port?");
     }
 
-    std::cout << "Joining Multicast group " << multicast_group << " on port "
-              << multicast_port << std::endl;
+    if(multicast) {
+        std::cout << "Joining Multicast group " << multicast->group << " on port "
+                  << multicast->port << std::endl;
 
-    if(!multicastServerThread.is_valid()) {
-        throw EServ();
+        // lo::ServerThread can be neither copied nor moved, so it has to be
+        // constructed in place
+        multicastServerThread.emplace(multicast->group, multicast->port, nullptr, nullptr,
+                                      err_handler);
+        if(!multicastServerThread->is_valid()) {
+            throw std::runtime_error("could not join multicast group " + multicast->group
+                                     + " on port " + std::to_string(multicast->port));
+        }
     }
-}
-
-OSCServer::~OSCServer() {
-    // Threads now take care of freeing themselves
 }
 
 void OSCServer::start() {
     serverThread.start();
-    if(multicastServerThread.is_valid()) multicastServerThread.start();
+    if(multicastServerThread) {
+        multicastServerThread->start();
+    }
 }
 
 void OSCServer::stop() {
     serverThread.stop();
-    if(multicastServerThread.is_valid()) multicastServerThread.stop();
+    if(multicastServerThread) {
+        multicastServerThread->stop();
+    }
 }
 
 void OSCServer::addMethod(const char* path, const char* types, lo_method_handler h,
                           void* user_data) {
     serverThread.add_method(path, types, h, user_data);
-    if(multicastServerThread.is_valid())
-        multicastServerThread.add_method(path, types, h, user_data);
+    if(multicastServerThread) {
+        multicastServerThread->add_method(path, types, h, user_data);
+    }
 }
 
 void OSCServer::send(lo_address addr, const char* path, const char* types,
                      const char* value) {
     lo::Address a(addr, false);
     a.send_from(serverThread, path, types, value);
+}
+
+void OSCServer::err_handler(int num, const char* msg, const char* where) {
+    std::cout << "Error " << num << " while creating server in function " << where << ": "
+              << msg << std::endl;
 }

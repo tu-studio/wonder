@@ -41,6 +41,8 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
+#include <string>
 
 #include "config.h"
 #include "wonder_path.h"
@@ -50,6 +52,36 @@ TwonderConfig* twonderConf = nullptr;
 #define INIT_FROM_ENV(target_var, env_var, default_val) \
     target_var = std::getenv(env_var);                  \
     if(target_var == nullptr) target_var = default_val;
+
+namespace {
+
+// parses a port number (0-65535) from a command line argument or environment variable.
+// name is only used for the error message.
+int parsePort(const char* value, const std::string& name) {
+    const std::string error  = "invalid port for " + name + ": '" + value
+                               + "' (must be a number from 0 to 65535)";
+    std::size_t parsedLength = 0;
+    int port                 = 0;
+    try {
+        port = std::stoi(value, &parsedLength);
+    } catch(const std::logic_error&) {
+        // std::invalid_argument (not a number) or std::out_of_range (doesn't fit an int)
+        throw std::runtime_error(error);
+    }
+    // reject trailing garbage like "58200abc"
+    if(value[parsedLength] != '\0' || port < 0 || port > 65535) {
+        throw std::runtime_error(error);
+    }
+    return port;
+}
+
+// reads a port from the environment variable envVar, or returns defaultPort if unset
+int portFromEnv(const char* envVar, int defaultPort) {
+    const char* value = std::getenv(envVar);
+    return value ? parsePort(value, envVar) : defaultPort;
+}
+
+}  // namespace
 
 TwonderConfig::TwonderConfig(int argc, char* argv[]) {
     verbose = false;
@@ -66,11 +98,11 @@ TwonderConfig::TwonderConfig(int argc, char* argv[]) {
 
     INIT_FROM_ENV(cwonderHost, "CWONDER_IP", "127.0.0.1");
 
-    INIT_FROM_ENV(multicastPort, "MULTICAST_PORT", "58300");
+    multicastPort = portFromEnv("MULTICAST_PORT", 58300);
     INIT_FROM_ENV(multicastGroup, "MULTICAST_GROUP", nullptr);
 
-    INIT_FROM_ENV(cwonderPort, "CWONDER_PORT", "58100");
-    INIT_FROM_ENV(listeningPort, "LISTEN_PORT", nullptr);
+    cwonderPort   = portFromEnv("CWONDER_PORT", 58100);
+    listeningPort = portFromEnv("LISTEN_PORT", 0);
 
     sampleRate = 44100;  // In Hz
     soundSpeed = 340.0;  // In meters per second
@@ -91,7 +123,7 @@ TwonderConfig::TwonderConfig(int argc, char* argv[]) {
     parseArgs(argc, argv);
 
     // get cwonders osc address
-    cwonderAddr = lo_address_new(cwonderHost, cwonderPort);
+    cwonderAddr = lo_address_new(cwonderHost, std::to_string(cwonderPort).c_str());
 }
 
 TwonderConfig::~TwonderConfig() {
@@ -155,7 +187,7 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
             break;
 
         case 'o':
-            listeningPort = optarg;
+            listeningPort = parsePort(optarg, "--listeningport");
             break;
 
         case 'g':
@@ -163,7 +195,7 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
             break;
 
         case 't':
-            multicastPort = optarg;
+            multicastPort = parsePort(optarg, "--multicastport");
             break;
 
         case 'i':
@@ -171,7 +203,7 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
             break;
 
         case 'p':
-            cwonderPort = optarg;
+            cwonderPort = parsePort(optarg, "--cwonderport");
             break;
 
         case 'm': {
