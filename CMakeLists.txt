@@ -60,7 +60,7 @@ add_executable(twonder
   src/twonder/oscserver.cpp
   src/twonder/rtcommandengine.cpp
   src/lib/timestamp.cpp
-  src/lib/wonder_path.cpp
+  src/twonder/wonder_path.cpp
   src/twonder/angle.cpp
   src/twonder/delaycoeff.cpp
   src/twonder/delayline.cpp

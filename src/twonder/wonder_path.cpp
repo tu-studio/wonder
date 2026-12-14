@@ -4,7 +4,7 @@
  *  http://swonder.sourceforge.net                                                   *
  *                                                                                   *
  *                                                                                   *
- *  Technische Universit‰t Berlin, Germany                                           *
+ *  Technische Universit√§t Berlin, Germany                                           *
  *  Audio Communication Group                                                        *
  *  www.ak.tu-berlin.de                                                              *
  *  Copyright 2006-2008                                                              *
@@ -26,10 +26,19 @@
  *                                                                                   *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-#pragma once
+#include "wonder_path.h"
 
 #include <string>
 
-// concatenate two paths
-// Insert a '/' if a does not already end with it
-std::string join(std::string a, std::string b);
+std::string join(const std::string& a, const std::string& b) {
+    std::string path = a;  // take a copy
+
+    if(path.empty() || path.back() == '/') {
+        path += b;
+    } else {
+        path += '/';
+        path += b;
+    }
+
+    return path;
+}
