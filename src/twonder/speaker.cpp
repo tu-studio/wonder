@@ -44,9 +44,9 @@ std::vector<Speaker> speakersFromSegment(const Segment& segment) {
         speakerSpacing = (segment.end - segment.start) * (1.0 / (segment.noSpeakers - 1));
 
         // Calculate energy compensation for elevations of speakers (i.e.
-        // speakerSpacing[2] != 0)
-        float xyLength = std::hypot(speakerSpacing[0], speakerSpacing[1]);
-        float alpha    = atanf(speakerSpacing[2] / xyLength);
+        // speakerSpacing.z != 0)
+        float xyLength = std::hypot(speakerSpacing.x, speakerSpacing.y);
+        float alpha    = atanf(speakerSpacing.z / xyLength);
         cosAlpha       = cosf(alpha);
     }
 

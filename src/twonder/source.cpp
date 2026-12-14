@@ -144,8 +144,8 @@ bool PointSource::isFocused(const Vector3D& sourcePos) {
     }
 
     int n_points = twonderConf->renderPolygon.size();
-    float xSrc   = sourcePos[0];
-    float ySrc   = sourcePos[1];
+    float xSrc   = sourcePos.x;
+    float ySrc   = sourcePos.y;
     float xnew;
     float ynew;
     float xold;
@@ -159,12 +159,12 @@ bool PointSource::isFocused(const Vector3D& sourcePos) {
     if(n_points == 0) {
         return false;
     }
-    xold = twonderConf->renderPolygon[n_points - 1][0];
-    yold = twonderConf->renderPolygon[n_points - 1][1];
+    xold = twonderConf->renderPolygon[n_points - 1].x;
+    yold = twonderConf->renderPolygon[n_points - 1].y;
 
     for(int i = 0; i < n_points; ++i) {
-        xnew = twonderConf->renderPolygon[i][0];
-        ynew = twonderConf->renderPolygon[i][1];
+        xnew = twonderConf->renderPolygon[i].x;
+        ynew = twonderConf->renderPolygon[i].y;
 
         if(xnew > xold) {
             x1 = xold;

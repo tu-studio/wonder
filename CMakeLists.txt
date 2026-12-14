@@ -69,6 +69,7 @@ add_executable(twonder
   src/twonder/speakersegment.cpp
   src/twonder/twonder.cpp
   src/twonder/twonder_config.cpp
+  src/twonder/vector3d.cpp
   )
 target_include_directories(twonder PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src/include"

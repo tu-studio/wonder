@@ -48,23 +48,23 @@ Segment::Segment(xmlpp::Node* node) : noSpeakers(0) {
             if(name == "numspeak") {
                 is >> noSpeakers;
             } else if(name == "startx") {
-                is >> start[0];
+                is >> start.x;
             } else if(name == "starty") {
-                is >> start[1];
+                is >> start.y;
             } else if(name == "startz") {
-                is >> start[2];
+                is >> start.z;
             } else if(name == "endx") {
-                is >> end[0];
+                is >> end.x;
             } else if(name == "endy") {
-                is >> end[1];
+                is >> end.y;
             } else if(name == "endz") {
-                is >> end[2];
+                is >> end.z;
             } else if(name == "normalx") {
-                is >> normal[0];
+                is >> normal.x;
             } else if(name == "normaly") {
-                is >> normal[1];
+                is >> normal.y;
             } else if(name == "normalz") {
-                is >> normal[2];
+                is >> normal.z;
             }
         }
     }

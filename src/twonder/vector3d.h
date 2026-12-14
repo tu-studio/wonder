@@ -28,81 +28,24 @@
 
 #pragma once
 
-#include <cmath>
-
 class Vector3D {
 public:
-    Vector3D();
-    Vector3D(const Vector3D& initValues);
+    Vector3D() = default;
     Vector3D(float x, float y, float z);
-    float& operator[](int i) {
-        return (i == 0) ? v0 : ((i == 1) ? v1 : v2);
-    }
 
-    float operator[](int i) const {
-        return (i == 0) ? v0 : ((i == 1) ? v1 : v2);
-    }
+    float length() const;
+    Vector3D& operator+=(const Vector3D& v);
+    Vector3D operator+(const Vector3D& v) const;
+    Vector3D operator-(const Vector3D& v) const;
 
-    float length() const {
-        return std::sqrt(v0 * v0 + v1 * v1 + v2 * v2);
-    }
-
-private:
-    float v0, v1, v2;
+    float x{0.f};
+    float y{0.f};
+    float z{0.f};
 };
 
-inline Vector3D::Vector3D() {
-    v0 = 0.0;
-    v1 = 0.0;
-    v2 = 2.0;
-}
+// dot product
+float operator*(const Vector3D& a, const Vector3D& b);
 
-inline Vector3D::Vector3D(float x, float y, float z) {
-    v0 = x;
-    v1 = y;
-    v2 = z;
-}
-
-inline Vector3D::Vector3D(const Vector3D& src) {
-    v0 = src.v0;
-    v1 = src.v1;
-    v2 = src.v2;
-}
-
-inline float operator*(const Vector3D& a, const Vector3D& b) {
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-}
-
-inline Vector3D operator*(const float f, const Vector3D& b) {
-    return Vector3D(f * b[0], f * b[1], f * b[2]);
-}
-
-inline Vector3D operator*(const Vector3D& b, const float f) {
-    return Vector3D(f * b[0], f * b[1], f * b[2]);
-}
-
-inline Vector3D operator+(const Vector3D& a, const Vector3D& b) {
-    Vector3D res;
-    res[0] = a[0] + b[0];
-    res[1] = a[1] + b[1];
-    res[2] = a[2] + b[2];
-
-    return res;
-}
-
-inline Vector3D& operator+=(Vector3D& a, const Vector3D& b) {
-    a[0] += b[0];
-    a[1] += b[1];
-    a[2] += b[2];
-
-    return a;
-}
-
-inline Vector3D operator-(const Vector3D& a, const Vector3D& b) {
-    Vector3D res;
-    res[0] = a[0] - b[0];
-    res[1] = a[1] - b[1];
-    res[2] = a[2] - b[2];
-
-    return res;
-}
+// scalar multiplication
+Vector3D operator*(float f, const Vector3D& v);
+Vector3D operator*(const Vector3D& v, float f);
