@@ -599,7 +599,8 @@ int oscSrcTypeHandler(handlerArgs) {
     }
 
     auto typeCmd = std::make_unique<TypeChangeCommand>(
-        sourceId, newType, TimeStamp((wonder_frames_t)(time * (float)twonderConf->sampleRate)));
+        sourceId, newType,
+        TimeStamp((wonder_frames_t)(time * (float)twonderConf->sampleRate)));
     realtimeCommandEngine->put(std::move(typeCmd));
 
     return 0;

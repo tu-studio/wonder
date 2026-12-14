@@ -26,9 +26,10 @@
  *                                                                                   *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
+#include "angle.h"
+
 #include <cmath>
 
-#include "angle.h"
 #include "vector3d.h"
 
 Angle::Angle(float angle) {

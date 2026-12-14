@@ -33,8 +33,7 @@
 template<class T>
 class Interpolat {
 public:
-    Interpolat(const T& value)
-        : currentValue(value), targetValue(value), targetTime(0) {
+    Interpolat(const T& value) : currentValue(value), targetValue(value), targetTime(0) {
     }
 
     const T& getCurrentValue() const {
@@ -55,9 +54,9 @@ public:
         if(targetTime == 0) {
             currentValue = targetValue;
         } else {
-            currentValue = currentValue
-                           + (targetValue - currentValue)
-                                 * ((float)blocksize / (float)targetTime);
+            currentValue =
+                currentValue
+                + (targetValue - currentValue) * ((float)blocksize / (float)targetTime);
             // count down to 0 (and stay there instead of wrapping around)
             targetTime = (targetTime > blocksize) ? targetTime - blocksize : 0;
         }
