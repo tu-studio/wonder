@@ -34,6 +34,7 @@
 #include <libxml++/nodes/element.h>
 #include <libxml++/parsers/domparser.h>
 #include <libxml++/validators/dtdvalidator.h>
+#include <yaml-cpp/yaml.h>
 
 #include <cstdio>
 #include <cstdlib>
@@ -88,6 +89,7 @@ TwonderConfig::TwonderConfig(int argc, char* argv[]) {
 
     twonderConfigfile  = join(CONFIG_DIR, "twonder_config.xml");
     speakersConfigfile = join(CONFIG_DIR, "twonder_speakerarray.xml");
+    roomConfigfile     = join(CONFIG_DIR, "room.yml");
     dtdDir             = join(DATA_DIR, "dtd");
 
     jackName  = "twonder";  // JACK client name
@@ -141,6 +143,7 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
         static struct option long_options[] = {
             {"configfile", required_argument, nullptr, 'c'},
             {"speakerfile", required_argument, nullptr, 's'},
+            {"roomfile", required_argument, nullptr, 'r'},
             {"dtddir", required_argument, nullptr, 'd'},
             {"jackname", required_argument, nullptr, 'j'},
             {"name", required_argument, nullptr, 'n'},
@@ -158,7 +161,7 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
             {"help", no_argument, nullptr, 'h'},
             {nullptr, 0, nullptr, 0}};
 
-        c = getopt_long(argc, argv, "c:s:d:j:n:o:g:t:i:p:m:vh", long_options,
+        c = getopt_long(argc, argv, "c:s:r:d:j:n:o:g:t:i:p:m:vh", long_options,
                         &option_index);
 
         if(c == -1) {
@@ -172,6 +175,10 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
 
         case 's':
             speakersConfigfile = optarg;
+            break;
+
+        case 'r':
+            roomConfigfile = optarg;
             break;
 
         case 'd':
@@ -243,6 +250,8 @@ void TwonderConfig::parseArgs(int argc, char* argv[]) {
                 "\ntwonder's commandline arguments:\n"
                 "--configfile,    -c (path to twonder's config file)\n"
                 "--speakerfile,   -s (path to twonder's speaker file)\n"
+                "--roomfile,      -r (path to the room file, default " CONFIG_DIR
+                "/room.yml)\n"
                 "--dtddir,        -d (directory containing the .dtd files, "
                 "default " DATA_DIR
                 "/dtd)\n"
@@ -375,5 +384,53 @@ void TwonderConfig::getSpeakers(xmlpp::Node* node) {
                 }
             }
         }
+    }
+}
+
+void TwonderConfig::readRoomConfig() {
+    YAML::Node root;
+    try {
+        root = YAML::LoadFile(roomConfigfile);
+    } catch(const YAML::BadFile&) {
+        throw std::runtime_error("room file " + roomConfigfile
+                                 + " does not exist or cannot be read");
+    } catch(const YAML::Exception& ex) {
+        throw std::runtime_error("room file " + roomConfigfile
+                                 + " is not valid YAML: " + ex.what());
+    }
+
+    const YAML::Node room = root["room"];
+    if(!room.IsMap()) {
+        throw std::runtime_error("room file " + roomConfigfile
+                                 + " has no 'room' section");
+    }
+
+    renderPolygon.clear();
+
+    const YAML::Node polygon = room["room_polygon"];
+    if(!polygon) {
+        return;  // optional, main() warns if no polygon is present
+    }
+
+    try {
+        if(!polygon.IsSequence()) {
+            throw std::runtime_error("'room_polygon' must be a list of [x, y, z] points");
+        }
+        for(const auto& point : polygon) {
+            if(!point.IsSequence() || point.size() != 3) {
+                throw std::runtime_error("polygon vertex at line "
+                                         + std::to_string(point.Mark().line + 1)
+                                         + " must be a list [x, y, z]");
+            }
+            renderPolygon.emplace_back(point[0].as<float>(), point[1].as<float>(),
+                                       point[2].as<float>());
+        }
+        if(renderPolygon.size() < 3) {
+            throw std::runtime_error("'room_polygon' needs at least 3 vertices");
+        }
+    } catch(const YAML::Exception& ex) {
+        throw std::runtime_error("room file " + roomConfigfile + ": " + ex.what());
+    } catch(const std::runtime_error& ex) {
+        throw std::runtime_error("room file " + roomConfigfile + ": " + ex.what());
     }
 }

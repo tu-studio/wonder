@@ -1,16 +1,16 @@
 # Build and Installation
 
 twonder uses CMake and requires a C++17 compiler, pkg-config, libxml++ 2.6,
-JACK, and liblo. On Debian or Ubuntu, install the development packages with:
+JACK, liblo, and yaml-cpp. On Debian or Ubuntu, install the development packages with:
 
 ```bash
-sudo apt-get install build-essential cmake pkg-config libxml++2.6-dev libjack-jackd2-dev liblo-dev
+sudo apt-get install build-essential cmake pkg-config libxml++2.6-dev libjack-jackd2-dev liblo-dev libyaml-cpp-dev
 ```
 
 On macOS with Homebrew:
 
 ```bash
-brew install cmake pkg-config jack liblo libxml++@2
+brew install cmake pkg-config jack liblo libxml++@2 yaml-cpp
 ```
 
 Configure and build from the repository root:

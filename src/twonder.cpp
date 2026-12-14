@@ -697,31 +697,6 @@ int oscNoSourcesHandler(handlerArgs) {
     return 0;
 }
 
-int oscRenderPolygonHandler(handlerArgs) {
-    // parse incoming points
-    // argv[0] is the roomname, drop it, we don't need that
-    // get number of points
-    int noPoints = argv[1]->i;
-
-    twonderConf->renderPolygon.clear();
-
-    // iterate over all points and store them
-    for(int i = 1; i <= noPoints; ++i) {
-        twonderConf->renderPolygon.push_back(
-            Vector3D(argv[(i * 3) - 1]->f, argv[i * 3]->f, argv[(i * 3) + 1]->f));
-        if(twonderConf->verbose) {
-            std::cout << "[V-OSCServer] render-polygon: x=" << argv[(i * 3) - 1]->f
-                      << " y=" << argv[i * 3]->f << " z=" << argv[(i * 3) + 1]->f
-                      << std::endl;
-        }
-    }
-
-    // TODO: calculate elevation of speakers
-    // slope = (elevationZ2 - elevationZ1) / (elevationY2 - elevationY1);
-
-    return 0;
-}
-
 int oscGenericHandler(handlerArgs) {
     if(twonderConf->verbose) {
         std::cout << "\n[twonder]: received unknown osc message: " << path << std::endl;
@@ -787,6 +762,31 @@ int main(int argc, char* argv[]) {
     std::signal(SIGHUP, signalHandler);
     std::signal(SIGINT, signalHandler);
 
+    // read the room configuration file
+    try {
+        if(twonderConf->verbose) {
+            std::cout << "using room configfile: " << twonderConf->roomConfigfile
+                      << std::endl;
+        }
+
+        twonderConf->readRoomConfig();
+    } catch(const std::exception& e) {
+        std::cerr << "could not read room configuration: " << e.what()
+                  << ", exiting now... " << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
+
+    if(twonderConf->renderPolygon.empty()) {
+        std::cout << "[twonder] WARNING: no render polygon found, can't check if source "
+                     "is focused, expect unexpected behaviour"
+                  << std::endl;
+    } else if(twonderConf->verbose) {
+        for(const auto& p : twonderConf->renderPolygon) {
+            std::cout << "[V-twonder] render-polygon: x=" << p.x << " y=" << p.y
+                      << " z=" << p.z << std::endl;
+        }
+    }
+
     // read the speaker configuration file
     try {
         if(twonderConf->verbose) {
@@ -844,8 +844,6 @@ int main(int argc, char* argv[]) {
     oscServer->addMethod("/WONDER/source/dopplerEffect", "ii", oscSrcDopplerHandler);
     oscServer->addMethod("/WONDER/source/dopplerEffect", "iif", oscSrcDopplerHandler);
     oscServer->addMethod("/WONDER/global/maxNoSources", "i", oscNoSourcesHandler);
-    oscServer->addMethod("/WONDER/global/renderpolygon", nullptr,
-                         oscRenderPolygonHandler);
     oscServer->addMethod("/WONDER/stream/render/ping", "i", oscPingHandler);
     oscServer->addMethod(nullptr, nullptr, oscGenericHandler);
     oscServer->start();
@@ -864,11 +862,6 @@ int main(int argc, char* argv[]) {
         }
         timeout++;
     }
-
-    if(twonderConf->renderPolygon.size() == 0)
-        std::cout << "[twonder] WARNING: no render polygon found, can't check if source "
-                     "is focused, expect unexpected behaviour"
-                  << std::endl;
 
     // if cwonder does not respond we are not going to exit the loop above
 
