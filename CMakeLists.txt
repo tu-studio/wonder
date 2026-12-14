@@ -52,27 +52,26 @@ set(WONDER_DATA_SUBDIR "wonder${WONDER_INSTALL_SUFFIX}")
 
 set(WONDER_CONFIG_DIR "${CMAKE_INSTALL_FULL_SYSCONFDIR}/wonder")
 set(WONDER_DATA_DIR "${CMAKE_INSTALL_FULL_DATADIR}/wonder")
-configure_file(src/include/config.h.in "${CMAKE_CURRENT_BINARY_DIR}/generated/config.h" @ONLY)
+configure_file(src/config.h.in "${CMAKE_CURRENT_BINARY_DIR}/generated/config.h" @ONLY)
 
 add_executable(twonder
-  src/twonder/commandqueue.cpp
-  src/twonder/jackringbuffer.cpp
-  src/twonder/oscserver.cpp
-  src/twonder/rtcommandengine.cpp
-  src/twonder/timestamp.cpp
-  src/twonder/wonder_path.cpp
-  src/twonder/angle.cpp
-  src/twonder/delaycoeff.cpp
-  src/twonder/delayline.cpp
-  src/twonder/source.cpp
-  src/twonder/speaker.cpp
-  src/twonder/speakersegment.cpp
-  src/twonder/twonder.cpp
-  src/twonder/twonder_config.cpp
-  src/twonder/vector3d.cpp
+  src/commandqueue.cpp
+  src/jackringbuffer.cpp
+  src/oscserver.cpp
+  src/rtcommandengine.cpp
+  src/timestamp.cpp
+  src/wonder_path.cpp
+  src/angle.cpp
+  src/delaycoeff.cpp
+  src/delayline.cpp
+  src/source.cpp
+  src/speaker.cpp
+  src/speakersegment.cpp
+  src/twonder.cpp
+  src/twonder_config.cpp
+  src/vector3d.cpp
   )
 target_include_directories(twonder PRIVATE
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/include"
   "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(twonder PRIVATE cxx_std_17)
 target_link_libraries(twonder PRIVATE PkgConfig::XMLXX PkgConfig::JACK PkgConfig::LIBLO Threads::Threads)
