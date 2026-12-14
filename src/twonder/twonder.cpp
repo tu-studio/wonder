@@ -102,7 +102,7 @@ void jack_shutdown(void* arg) {
 
 int process(jack_nframes_t nframes, void* arg) {
     // process incoming commands
-    realtimeCommandEngine->evaluateCommands((wonder_frames_t)10);
+    realtimeCommandEngine->evaluateCommands(TimeStamp(10));
 
     // process audio
 
@@ -255,10 +255,9 @@ bool initialize_jack() {
         }
     }
 
-    // 7. Save the JACK client samplerate to twonderConfig and initialize TimeStamp and
-    // DelayLine fade factors.
+    // 7. Save the JACK client samplerate to twonderConfig and initialize DelayLine fade
+    // factors.
     twonderConf->sampleRate = jack_get_sample_rate(jackClient);
-    TimeStamp::initSampleRate(twonderConf->sampleRate);
     DelayLine::initFadeBuffers(jack_get_buffer_size(jackClient));
 
     // 8. Activate the JACK client - this starts the real-time callback by the JACK server
@@ -298,7 +297,7 @@ bool initialize_jack() {
 
 class MoveCommand : public Command {
 public:
-    MoveCommand(Vector3D& v, int id = 0, TimeStamp timestamp = (float)0,
+    MoveCommand(Vector3D& v, int id = 0, TimeStamp timestamp = TimeStamp(0),
                 int durationInSamples = 10240)
         : Command(timestamp) {
         destination = v;
@@ -335,7 +334,7 @@ void MoveCommand::execute() {
 
 class AngleCommand : public Command {
 public:
-    AngleCommand(float af, int id = 0, TimeStamp timestamp = (float)0,
+    AngleCommand(float af, int id = 0, TimeStamp timestamp = TimeStamp(0),
                  int durationInSamples = 10240)
         : Command(timestamp) {
         angle    = af;
@@ -367,7 +366,7 @@ void AngleCommand::execute() {
 
 class TypeChangeCommand : public Command {
 public:
-    TypeChangeCommand(int id, int type, TimeStamp ts = (float)0);
+    TypeChangeCommand(int id, int type, TimeStamp ts = TimeStamp(0));
     ~TypeChangeCommand();
 
     void execute();
@@ -420,7 +419,7 @@ TypeChangeCommand::~TypeChangeCommand() {
 
 class DopplerChangeCommand : public Command {
 public:
-    DopplerChangeCommand(int id, bool dopplerOn, TimeStamp ts = (float)0);
+    DopplerChangeCommand(int id, bool dopplerOn, TimeStamp ts = TimeStamp(0));
 
     void execute();
 
@@ -557,7 +556,9 @@ int oscSrcAngleHandler(handlerArgs) {
     }
 
     auto angleCmd = std::make_unique<AngleCommand>(
-        newAngle, sourceId, TimeStamp(time), (int)(duration * twonderConf->sampleRate));
+        newAngle, sourceId,
+        TimeStamp((wonder_frames_t)(time * (float)twonderConf->sampleRate)),
+        (int)(duration * twonderConf->sampleRate));
     realtimeCommandEngine->put(std::move(angleCmd));
 
     // preserve angle information for type switching of sources if source is of type
@@ -597,7 +598,8 @@ int oscSrcTypeHandler(handlerArgs) {
                   << " ts=" << time << std::endl;
     }
 
-    auto typeCmd = std::make_unique<TypeChangeCommand>(sourceId, newType, time);
+    auto typeCmd = std::make_unique<TypeChangeCommand>(
+        sourceId, newType, TimeStamp((wonder_frames_t)(time * (float)twonderConf->sampleRate)));
     realtimeCommandEngine->put(std::move(typeCmd));
 
     return 0;
@@ -625,7 +627,9 @@ int oscSrcDopplerHandler(handlerArgs) {
                   << " doppler=" << useDoppler << " ts=" << time << std::endl;
     }
 
-    auto dopplerCmd = std::make_unique<DopplerChangeCommand>(sourceId, useDoppler, time);
+    auto dopplerCmd = std::make_unique<DopplerChangeCommand>(
+        sourceId, useDoppler,
+        TimeStamp((wonder_frames_t)(time * (float)twonderConf->sampleRate)));
     realtimeCommandEngine->put(std::move(dopplerCmd));
 
     return 0;

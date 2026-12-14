@@ -29,13 +29,12 @@
 #pragma once
 
 #include "timestamp.h"
-#include "types.h"
 
 template<class T>
 class Interpolat {
 public:
     Interpolat(const T& value)
-        : currentValue(value), targetValue(value), targetTime(0.f) {
+        : currentValue(value), targetValue(value), targetTime(0) {
     }
 
     const T& getCurrentValue() const {
@@ -43,39 +42,41 @@ public:
     }
 
     const T getTargetValue(wonder_frames_t blocksize) const {
-        if(targetTime == (wonder_frames_t)0) {
+        if(targetTime == 0) {
             return targetValue;
         } else {
             return currentValue
                    + (targetValue - currentValue)
-                         * ((float)blocksize / (float)targetTime.getTime());
+                         * ((float)blocksize / (float)targetTime);
         }
     }
 
     void doInterpolationStep(wonder_frames_t blocksize) {
-        if(targetTime == (wonder_frames_t)0) {
+        if(targetTime == 0) {
             currentValue = targetValue;
         } else {
             currentValue = currentValue
                            + (targetValue - currentValue)
-                                 * ((float)blocksize / (float)targetTime.getTime());
-            targetTime -= blocksize;
+                                 * ((float)blocksize / (float)targetTime);
+            // count down to 0 (and stay there instead of wrapping around)
+            targetTime = (targetTime > blocksize) ? targetTime - blocksize : 0;
         }
     }
 
-    void setTargetValue(const T& value, TimeStamp transitionTime = 0.f) {
+    void setTargetValue(const T& value, wonder_frames_t transitionTime = 0) {
         targetValue = value;
         targetTime  = transitionTime;
     }
 
     void setCurrentValue(const T& value) {
         currentValue = value;
-        targetTime   = (wonder_frames_t)0;
+        targetTime   = 0;
     }
 
 private:
     T currentValue;
     T targetValue;
 
-    TimeStamp targetTime;
+    // remaining duration of the transition to targetValue, in samples
+    wonder_frames_t targetTime;
 };

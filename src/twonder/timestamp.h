@@ -28,25 +28,22 @@
 
 #pragma once
 
-#include "types.h"
+#include <cstdint>
 
+// type to represent the sample clock of wonder
+using wonder_frames_t = std::uint32_t;
+
+// a point in time on the sample clock, in samples
 class TimeStamp {
 public:
-    static void initSampleRate(int newSampleRate);
-
-    TimeStamp(wonder_frames_t time);
-    TimeStamp(float sec);
+    explicit TimeStamp(wonder_frames_t time);
 
     // get the time in samples
     wonder_frames_t getTime() const;
 
-    TimeStamp& operator-=(TimeStamp const& other);
-    bool operator<(TimeStamp const& other) const;
-    bool operator==(TimeStamp const& other) const;
+    bool operator<(TimeStamp other) const;
+    bool operator==(TimeStamp other) const;
 
 private:
-    // the value of the timestamp in samples
     wonder_frames_t time;
-
-    static int sampleRate;
 };

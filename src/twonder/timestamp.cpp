@@ -4,7 +4,7 @@
  *  http://swonder.sourceforge.net                                                   *
  *                                                                                   *
  *                                                                                   *
- *  Technische Universit√§t Berlin, Germany                                           *
+ *  Technische Universit‰t Berlin, Germany                                           *
  *  Audio Communication Group                                                        *
  *  www.ak.tu-berlin.de                                                              *
  *  Copyright 2006-2008                                                              *
@@ -26,12 +26,27 @@
  *                                                                                   *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-#pragma once
+#include "timestamp.h"
 
-#include <inttypes.h>
+#include <limits>
 
-// Type to represent the sampleclock of wonder
-typedef uint32_t wonder_frames_t;
+TimeStamp::TimeStamp(wonder_frames_t time) : time(time) {
+}
 
-/// Maximum value that can be stored in wonder_frames_t
-#define WONDER_MAX_FRAMES (4294967295U)
+wonder_frames_t TimeStamp::getTime() const {
+    return time;
+}
+
+// 32 bit sample clock wraps around (after ~24.9 h at 48 kHz), so compare on a circle:
+// this < other if other is less than half the circle ahead. Unsigned subtraction wraps
+// too (mod 2^32), so other.time - time is that forward distance even across the wrap.
+bool TimeStamp::operator<(TimeStamp other) const {
+    constexpr auto halfCircle = std::numeric_limits<wonder_frames_t>::max() / 2;
+
+    auto forwardDistance = other.time - time;
+    return forwardDistance != 0 && forwardDistance <= halfCircle;
+}
+
+bool TimeStamp::operator==(TimeStamp other) const {
+    return time == other.time;
+}

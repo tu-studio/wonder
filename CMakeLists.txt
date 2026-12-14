@@ -59,7 +59,7 @@ add_executable(twonder
   src/twonder/jackringbuffer.cpp
   src/twonder/oscserver.cpp
   src/twonder/rtcommandengine.cpp
-  src/lib/timestamp.cpp
+  src/twonder/timestamp.cpp
   src/twonder/wonder_path.cpp
   src/twonder/angle.cpp
   src/twonder/delaycoeff.cpp
