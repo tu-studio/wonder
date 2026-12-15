@@ -74,7 +74,7 @@ add_executable(twonder
   )
 target_include_directories(twonder PRIVATE
   "${CMAKE_CURRENT_BINARY_DIR}/generated")
-target_compile_features(twonder PRIVATE cxx_std_17)
+target_compile_features(twonder PRIVATE cxx_std_20)
 target_link_libraries(twonder PRIVATE PkgConfig::XMLXX PkgConfig::JACK PkgConfig::LIBLO PkgConfig::YAMLCPP Threads::Threads)
 set_target_properties(twonder PROPERTIES OUTPUT_NAME "twonder${WONDER_INSTALL_SUFFIX}")
 if(SYSTEMD_FOUND AND WONDER_SYSTEMD)
