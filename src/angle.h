@@ -28,6 +28,10 @@
 
 #pragma once
 
+#include <numbers>
+
+static constexpr float Pi = std::numbers::pi;
+
 class Vector3D;
 
 class Angle {

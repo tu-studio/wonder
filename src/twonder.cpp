@@ -355,7 +355,7 @@ void AngleCommand::execute() {
         PlaneWave* planeWave = dynamic_cast<PlaneWave*>(sources->at(sourceId)->source);
 
         if(planeWave) {
-            planeWave->angle.setTargetValue(angle * M_PI * 2 / 360.0, duration);
+            planeWave->angle.setTargetValue(angle * 2 * Pi / 360.0, duration);
         }
     }
 }
@@ -389,7 +389,7 @@ TypeChangeCommand::TypeChangeCommand(int id, int t, TimeStamp timestamp)
         srcPtr->setDopplerEffect(temp->hasDopplerEffect());
     } else if(type == 0) {
         srcPtr = new PlaneWave(temp->position.getCurrentValue(),
-                               sources->at(sourceId)->angle * M_PI * 2 / 360.0);
+                               sources->at(sourceId)->angle * Pi * 2 / 360.0);
         srcPtr->setDopplerEffect(temp->hasDopplerEffect());
     } else {
         srcPtr = nullptr;

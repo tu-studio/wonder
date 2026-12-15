@@ -34,16 +34,16 @@
 
 Angle::Angle(float angle) {
     this->angle =
-        (angle < 0) ? (2 * M_PI + fmodf(angle, 2 * M_PI)) : (fmodf(angle, 2 * M_PI));
+        (angle < 0) ? (2 * Pi + fmodf(angle, 2 * Pi)) : (fmodf(angle, 2 * Pi));
 
-    if(this->angle >= M_PI) {
-        this->angle -= (2 * M_PI);
+    if(this->angle >= Pi) {
+        this->angle -= (2 * Pi);
     }
 }
 
 Angle::Angle(const Angle& other) {
-    angle = (other.angle < 0) ? (2 * M_PI + fmodf(other.angle, 2 * M_PI))
-                              : (fmodf(other.angle, 2 * M_PI));
+    angle = (other.angle < 0) ? (2 * Pi + fmodf(other.angle, 2 * Pi))
+                              : (fmodf(other.angle, 2 * Pi));
 }
 
 Angle Angle::operator-(const Angle& other) const {
